@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cornered! — Test Suite</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body { overflow: auto; user-select: text; padding: 28px; }
+    .tr-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 18px; }
+    .tr-head h1 { margin: 0; font-size: 1.6rem; }
+    .tr-sum { font-weight: 700; padding: 6px 12px; border-radius: 8px; background: #222b40; }
+    .tr-sum.pass { background: rgba(53,214,138,0.18); color: #9cf5c9; }
+    .tr-sum.fail { background: rgba(255,77,97,0.18); color: #ffb0ba; }
+    .tr-suite { margin: 14px 0 4px; font-weight: 700; color: #8d98b0; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; }
+    .tr-test { padding: 3px 0 3px 22px; position: relative; font-size: 0.9rem; }
+    .tr-test::before { position: absolute; left: 0; font-weight: 900; }
+    .tr-test.ok::before { content: "\2713"; color: #35d68a; }
+    .tr-test.bad::before { content: "\2717"; color: #ff4d61; }
+    .tr-test.bad { color: #ffb0ba; }
+    .tr-err { display: block; color: #ff8b99; font-family: Consolas, monospace; font-size: 0.8rem; white-space: pre-wrap; margin-top: 2px; }
+    .tr-filter { margin-left: auto; }
+  </style>
+</head>
+<body>
+  <div class="tr-head"><h1>Cornered! test suite</h1><span class="tr-sum" id="sum">Running…</span>
+    <label class="tr-filter"><input type="checkbox" id="onlyFail"> show failures only</label></div>
+  <div id="out"></div>
+
+  <script src="../js/engine.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/audio.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="harness.js"></script>
+  <script src="engine.test.js"></script>
+  <script src="ai.test.js"></script>
+  <script src="ui.test.js"></script>
+  <script>
+    (function () {
+      var out = document.getElementById('out'), sum = document.getElementById('sum'), lastSuite = null, t0 = performance.now();
+      document.getElementById('onlyFail').addEventListener('change', function (e) {
+        Array.prototype.forEach.call(document.querySelectorAll('.tr-test.ok'), function (el) { el.hidden = e.target.checked; });
+      });
+      TestHarness.run(function (suite, test, err) {
+        if (suite !== lastSuite) {
+          var h = document.createElement('div'); h.className = 'tr-suite'; h.textContent = suite; out.appendChild(h); lastSuite = suite;
+        }
+        var d = document.createElement('div');
+        d.className = 'tr-test ' + (err ? 'bad' : 'ok');
+        d.textContent = test;
+        if (err) { var e = document.createElement('span'); e.className = 'tr-err'; e.textContent = (err && err.stack) || String(err); d.appendChild(e); }
+        out.appendChild(d);
+      }).then(function (res) {
+        var ms = Math.round(performance.now() - t0);
+        sum.textContent = res.passed + ' passed, ' + res.failed + ' failed · ' + ms + ' ms';
+        sum.className = 'tr-sum ' + (res.failed ? 'fail' : 'pass');
+        document.title = (res.failed ? '✗ ' : '✓ ') + 'Cornered! tests';
+        window.testResults = res;
+      });
+    })();
+  </script>
+</body>
+</html>
