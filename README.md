@@ -33,10 +33,11 @@ If Attack is greater than Defense, the attacker wins; ties go to the defender. T
 
 To balance the opening, the first player has only 2 orders on turn 1, and the second player gets +1 reinforcement on their first turn.
 
-The in-game **How to Play** screen covers all of this with examples.
+The in-game **How to Play** screen covers all of this with examples. New players can start with the **Tutorial**: a short guided battle where a coach explains each idea and walks you through your first turns. You can skip any step, restart, or return to the main menu at any time.
 
 ## Features
 
+- Guided Tutorial battle against the computer
 - Vs Computer (Recruit, Captain and Warlord difficulty), local two-player hot-seat, or AI vs AI to spectate (opening the menu pauses play)
 - Four hand-made maps plus seeded, symmetric random maps
 - Exact battle forecasts on hover, with support highlighting
@@ -55,13 +56,14 @@ js/engine.js        rules engine: pure logic, no DOM
 js/ai.js            computer opponent (heuristic evaluation + beam search)
 js/audio.js         synthesised sound effects
 js/ui.js            the interface
+js/tutorial.js      the guided tutorial (coach panel, scripted battle)
 tests/index.html    full test suite in the browser (engine, AI and interface)
 tests/run-node.js   optional: engine + AI tests from the command line
 ```
 
 ## Tests
 
-Open `tests/index.html` in a browser to run all **159** tests: the rules engine, the AI and the interface. The interface tests mount the real app and drive it with clicks and key presses.
+Open `tests/index.html` in a browser to run all **181** tests: the rules engine, the AI, the interface and the tutorial. The interface tests mount the real app and drive it with clicks and key presses.
 
 If you have Node installed, you can also run the engine and AI tests from a terminal:
 

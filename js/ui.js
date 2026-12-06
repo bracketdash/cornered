@@ -48,6 +48,7 @@
     book: '<path d="M2 4.6c3-1.3 6.4-1.1 9 .9V20c-2.6-1.7-6-1.9-9-.8zM22 4.6c-3-1.3-6.4-1.1-9 .9V20c2.6-1.7 6-1.9 9-.8z"/>',
     shuffle: '<path d="M17 3l4 4-4 4V8h-2.3l-7 9H3v-2h3.7l7-9H17zm0 10l4 4-4 4v-3h-3.3l-2.2-2.8 1.3-1.6 1.9 2.4H17zM3 7h4.7l2.2 2.8-1.3 1.6L6.7 9H3z"/>',
     trophy: '<path fill-rule="evenodd" d="M7 3h10v2h4v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 15v3h3v3H8v-3h3v-3a5 5 0 0 1-3.7-3H7a4 4 0 0 1-4-4V5h4zm-2 4v1a2 2 0 0 0 2 2V7zm14 0h-2v3a2 2 0 0 0 2-2z"/>',
+    learn: '<path d="M12 3L1 9l11 6 9-4.9V17h2V9zM5 13.2v4L12 21l7-3.8v-4L12 17z"/>',
     refresh: '<path d="M17.7 6.3A8 8 0 1 0 19.9 13h-2.1A6 6 0 1 1 12 6c1.7 0 3.1.7 4.2 1.8L13 11h7V4z"/>'
   };
   var TERRAIN_ICON = { plain: null, hill: 'hill', village: 'village', crown: 'crown', keep: 'keep', rock: 'rock' };
@@ -165,6 +166,7 @@
             '<button class="btn btn-primary btn-lg" data-act="continue" data-ref="continueBtn" hidden>' + icon('play') + 'Continue Battle</button>' +
             '<button class="btn btn-primary btn-lg" data-act="new-ai" data-ref="newAiBtn">' + icon('cpu') + 'Play vs Computer</button>' +
             '<button class="btn btn-lg" data-act="new-local">' + icon('users') + 'Two Players · Same Screen</button>' +
+            '<button class="btn btn-ghost" data-act="tutorial">' + icon('learn') + 'Tutorial</button>' +
             '<button class="btn btn-ghost" data-act="rules">' + icon('book') + 'How to Play</button>' +
             '<button class="btn btn-ghost" data-act="settings">' + icon('gear') + 'Settings</button>' +
           '</nav>' +
@@ -538,7 +540,7 @@
     this.later(function () {
       if (token !== self.session || !self.state) return;
       var plan;
-      try { plan = AI.planTurn(self.state, self.levelFor(self.state.current)); } catch (e) { plan = [{ type: 'end' }]; }
+      try { plan = self.scriptedPlan() || AI.planTurn(self.state, self.levelFor(self.state.current)); } catch (e) { plan = [{ type: 'end' }]; }
       var i = 0;
       var step = function () {
         if (token !== self.session) return;
@@ -561,6 +563,9 @@
       step();
     }, think);
   };
+
+  // Hook for scripted opponents (the tutorial); null means "let the AI decide".
+  App.prototype.scriptedPlan = function () { return null; };
 
   App.prototype.delayFor = function (a) {
     if (this.instant) return 0;
@@ -1377,7 +1382,7 @@
       '<button class="btn" data-act="rules">' + icon('book') + 'How to Play</button>' +
       '<button class="btn" data-act="settings">' + icon('gear') + 'Settings</button>' +
       '<button class="btn" data-act="restart">' + icon('refresh') + 'Restart Battle</button>' +
-      (!over && this.config && this.config.mode !== 'cpu' ? '<button class="btn" data-act="resign">' + icon('flag') + 'Resign</button>' : '') +
+      (!over && this.config && this.config.mode !== 'cpu' && !this.config.tutorial ? '<button class="btn" data-act="resign">' + icon('flag') + 'Resign</button>' : '') +
       '<button class="btn btn-ghost" data-act="to-title">' + icon('back') + 'Main Menu' + (over ? '' : ' <span style="color:var(--faint);font-weight:500">(progress is saved)</span>') + '</button>' +
       '</div></div>';
     this.openModal('menu', html);
@@ -1436,6 +1441,7 @@
   var RULE_PAGES = [
     { t: 'Overview', h: function () {
       return '<h3>Welcome to Cornered!</h3>' +
+        '<p><button class="btn" data-act="tutorial">' + icon('learn') + 'Prefer learning by doing? Play the Tutorial</button></p>' +
         '<p>Two armies, <b class="c0">Azure</b> and <b class="c1">Ember</b>, start in their <b>Keeps</b> near opposite corners of a 9×9 battlefield. Expand, cut off your rival’s supply lines, seize Villages and the Crown, and back them into their corner.</p>' +
         '<div class="example">' + miniBoard(['a3K . v', '. . .', 'v . C']) + '<div class="cap"><b>There are no dice.</b> Every battle is decided by simple arithmetic, and the game shows you the outcome before you commit. Victory comes from planning, not luck.</div></div>' +
         '<p><b>Two ways to win:</b></p><ul>' +
@@ -1535,6 +1541,7 @@
     if (!btn || btn.disabled) return;
     var act = btn.getAttribute('data-act'), val = btn.getAttribute('data-val');
     if (act !== 'setup' && act !== 'rules-page' && act !== 'send-inc' && act !== 'send-dec') Sound.play('click');
+    if (act.indexOf('tut-') === 0) { if (this.tutorialAct) this.tutorialAct(act); return; }
     switch (act) {
       case 'new-ai': this.setup.mode = 'ai'; this.showScreen('setup'); break;
       case 'new-local': this.setup.mode = 'local'; this.showScreen('setup'); break;
@@ -1556,6 +1563,7 @@
       case 'resign': this.resign(); break;
       case 'results': this.showGameOver(); break;
       case 'rematch': this.startGame(this.config); break;
+      case 'tutorial': this.closeModal(true); if (this.startTutorial) this.startTutorial(); break;
       case 'new-same-mode': this.closeModal(true); this.setup.mode = this.config.mode; this.showScreen('setup'); break;
       case 'chart':
         this.chartKey = val;

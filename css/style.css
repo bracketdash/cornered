@@ -580,12 +580,53 @@ input[type=range] { accent-color: var(--gold); width: 160px; }
 .confetti { position: absolute; inset: 0; z-index: 55; pointer-events: none; width: 100%; height: 100%; }
 
 /* ---------------------------------------------------------------- responsive */
+/* ---------------------------------------------------------------- tutorial coach */
+.game-grid { position: relative; }
+.coach {
+  position: absolute; right: 14px; bottom: 14px; width: min(310px, calc(100% - 28px)); z-index: 8;
+  padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 8px;
+  border: 1px solid rgba(246,197,68,0.45);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(246,197,68,0.12), 0 0 30px rgba(246,197,68,0.08);
+  animation: coachIn 0.35s ease-out;
+}
+.coach[hidden] { display: none; }
+.coach.nudge { animation: coachNudge 0.45s ease-in-out; }
+@keyframes coachIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes coachNudge { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+.coach-top { display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; }
+.coach-tag { color: var(--gold); font-weight: 800; }
+.coach-count { color: var(--muted); }
+.coach-bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.coach-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), #ffe08a); border-radius: 4px; transition: width 0.3s ease; }
+.coach h3 { margin: 2px 0 0; font-size: 1.08rem; font-family: var(--display); }
+.coach-body { font-size: 0.88rem; line-height: 1.45; color: #cdd5e8; }
+.coach-body p { margin: 0 0 6px; }
+.coach-body p:last-child { margin-bottom: 0; }
+.coach-body b { color: var(--text); }
+.coach-body b.c0 { color: var(--p0); }
+.coach-body b.c1 { color: var(--p1); }
+.coach-body kbd { font-size: 0.72rem; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line-2); background: rgba(255,255,255,0.06); }
+.coach-wait { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.85rem; }
+.coach-btns { display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+.coach-btns .grow { flex: 1; }
+.coach .btn-sm { padding: 0.42em 0.8em; font-size: 0.82rem; border-radius: 8px; }
+.tutorial-on .side-right .log { visibility: hidden; }
+.tile.tut-focus::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 4;
+  border: 3px solid var(--gold); animation: tutRing 1.2s ease-in-out infinite;
+}
+@keyframes tutRing { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(246,197,68,0.6); } 50% { opacity: 0.55; box-shadow: 0 0 0 5px rgba(246,197,68,0); } }
+.btn.tut-focus { animation: btnPulse 1.4s ease-in-out infinite; border-color: var(--gold); }
+
 @media (max-width: 1100px) {
   .game-grid { grid-template-columns: minmax(210px, 240px) 1fr; }
   .side-right { display: none; }
+  .coach { right: auto; left: 14px; width: min(240px, calc(100% - 28px)); max-height: calc(100% - 28px); overflow-y: auto; }
 }
 @media (max-width: 860px) {
   body { font-size: 14px; }
+  .coach { left: 8px; right: 8px; top: 8px; bottom: auto; width: auto; padding: 10px 12px; gap: 6px; max-height: 46%; }
+  .coach-body { font-size: 0.82rem; }
   .screen-title { flex-direction: column; gap: 3vh; overflow-y: auto; justify-content: flex-start; padding-top: 6vh; }
   .title-board { width: min(70vw, 34vh); }
   .title-wrap { align-items: stretch; width: 100%; max-width: 420px; order: 2; }
