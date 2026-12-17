@@ -42,9 +42,9 @@ The in-game **How to Play** screen covers all of this with examples. New players
 - Four hand-made maps plus seeded, symmetric random maps
 - Exact battle forecasts on hover, with support highlighting
 - Undo within a turn, and auto-save with Continue
-- Animated battles, synthesised sound effects (Web Audio), confetti
+- Animated battles, synthesized sound effects (Web Audio), confetti
 - End-of-game statistics with territory, troop and Glory charts
-- Keyboard controls, screen-reader labels, colour-blind patterns, reduced-motion support
+- Keyboard controls, screen-reader labels, color-blind patterns, reduced-motion support
 - Responsive layout for desktop, tablet and phone
 
 ## Project layout
@@ -54,7 +54,7 @@ index.html          the game (open this)
 css/style.css       all styling
 js/engine.js        rules engine: pure logic, no DOM
 js/ai.js            computer opponent (heuristic evaluation + beam search)
-js/audio.js         synthesised sound effects
+js/audio.js         synthesized sound effects
 js/ui.js            the interface
 js/tutorial.js      the guided tutorial (coach panel, scripted battle)
 tests/index.html    full test suite in the browser (engine, AI and interface)

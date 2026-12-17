@@ -411,7 +411,7 @@
       cleanup();
     });
 
-    it('cancelling the confirmation keeps the turn', function () {
+    it('canceling the confirmation keeps the turn', function () {
       var app = startGame(mount());
       click(btn(app, 'end'));
       click(q(app, '.modal [data-act="close-modal"]'));

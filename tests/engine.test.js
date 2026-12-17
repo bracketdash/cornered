@@ -113,13 +113,13 @@
   // ------------------------------------------------------------ geometry
   describe('Board geometry', function () {
     var s = game();
-    it('counts neighbours at corners, edges and centre', function () {
+    it('counts neighbors at corners, edges and center', function () {
       expect(E.neighbors(s, at('A1')).length).toBe(2);
       expect(E.neighbors(s, at('E1')).length).toBe(3);
       expect(E.neighbors(s, at('E5')).length).toBe(4);
       expect(E.neighbors(s, at('I9')).length).toBe(2);
     });
-    it('neighbours do not wrap around rows', function () {
+    it('neighbors do not wrap around rows', function () {
       expect(E.neighbors(s, at('I1'))).not.toContain(at('A2'));
       expect(E.neighbors(s, at('A2'))).not.toContain(at('I1'));
     });

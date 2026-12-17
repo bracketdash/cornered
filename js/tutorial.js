@@ -125,7 +125,7 @@
       id: 'orders', kind: 'info', title: 'Orders',
       body: function (app) {
         return '<p>Now you give <b>Orders</b>. You have <b>' + app.state.ordersLeft + '</b> this turn: they are the diamonds in the turn panel.</p>' +
-          '<p>An order sends troops from one of your tiles to a neighbouring tile (up, down, left or right). At least 1 troop always stays behind. Moving into an empty tile <b>claims</b> it.</p>';
+          '<p>An order sends troops from one of your tiles to a neighboring tile (up, down, left or right). At least 1 troop always stays behind. Moving into an empty tile <b>claims</b> it.</p>';
       }
     },
     {

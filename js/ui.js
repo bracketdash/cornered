@@ -1394,13 +1394,13 @@
       return '<div class="set-row"><div class="t"><b>' + title + '</b><span>' + desc + '</span></div><label class="switch"><input type="checkbox" name="' + name + '"' + (on ? ' checked' : '') + ' aria-label="' + title + '"><span></span></label></div>';
     }
     var html = '<div class="modal-head"><h2>Settings</h2><button class="icon-btn" data-act="close-modal" aria-label="Close">' + icon('close') + '</button></div><div class="modal-body">' +
-      sw('sound', st.sound, 'Sound effects', 'Synthesised battle sounds.') +
+      sw('sound', st.sound, 'Sound effects', 'Synthesized battle sounds.') +
       '<div class="set-row"><div class="t"><b>Volume</b><span>Effects loudness.</span></div><input type="range" name="volume" min="0" max="1" step="0.05" value="' + st.volume + '" aria-label="Volume"></div>' +
       '<div class="set-row"><div class="t"><b>Animation speed</b><span>How fast troops march and the computer plays.</span></div><div class="seg" style="min-width:250px">' +
         ['off', 'fast', 'normal', 'slow'].map(function (k) { return '<button type="button" data-act="set-anim" data-val="' + k + '" class="' + (st.anim === k ? 'on' : '') + '">' + k.charAt(0).toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div></div>' +
       sw('forecast', st.forecast, 'Battle forecasts on tiles', 'Show "attack vs defense" badges on attack targets.') +
       sw('confirmEnd', st.confirmEnd, 'Confirm ending turn early', 'Ask before ending a turn with unused orders.') +
-      sw('patterns', st.patterns, 'Colour-blind patterns', 'Add dots to Azure tiles and stripes to Ember tiles.') +
+      sw('patterns', st.patterns, 'Color-blind patterns', 'Add dots to Azure tiles and stripes to Ember tiles.') +
       sw('coords', st.coords, 'Show coordinates', 'Label empty tiles with their grid reference.') +
       '<div class="set-row"><div class="t"><b>Battle record</b><span>Clear your wins and losses against the computer.</span></div><button class="btn btn-ghost" data-act="reset-records">Reset</button></div>' +
       '</div><div class="modal-foot"><button class="btn btn-primary" data-act="close-modal">Done</button></div>';
@@ -1484,7 +1484,7 @@
         ['.', 'Plains', 'No effect.'],
         ['h', 'Hill', '+1 defense.'],
         ['v', 'Village', '+1 reinforcement and <b class="gold">+1 Glory</b> per turn while supplied.'],
-        ['C', 'Crown', '+1 reinforcement and <b class="gold">+2 Glory</b> per turn while supplied. Usually at the centre.'],
+        ['C', 'Crown', '+1 reinforcement and <b class="gold">+2 Glory</b> per turn while supplied. Usually at the center.'],
         ['a3K', 'Keep', '+2 defense. The source of your supply. If it falls, you lose.'],
         ['#', 'Mountain', 'Impassable.']
       ];

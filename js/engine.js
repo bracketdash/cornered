@@ -34,7 +34,7 @@
 
   var CHAR_TO_TERRAIN = { '.': 'plain', h: 'hill', v: 'village', C: 'crown', A: 'keep', B: 'keep', '#': 'rock' };
 
-  // Built-in maps. Every map is symmetric under a 180° rotation so neither side is favoured.
+  // Built-in maps. Every map is symmetric under a 180° rotation so neither side is favored.
   var MAPS = [
     {
       id: 'classic', name: 'Classic', blurb: 'Balanced fields, a few hills and four villages.',
@@ -189,7 +189,7 @@
         while (placed < count && guard++ < 500) {
           var rr = Math.floor(rand() * size), cc = Math.floor(rand() * size);
           var mr = size - 1 - rr, mc = size - 1 - cc;
-          if (rr === mr && cc === mc) continue; // centre handled separately
+          if (rr === mr && cc === mc) continue; // center handled separately
           if (protectedCells[rr + ',' + cc]) continue;
           if (g[rr][cc] !== '.' || g[mr][mc] !== '.') continue;
           var dk = Math.abs(rr - 1) + Math.abs(cc - 1);
@@ -361,7 +361,7 @@
   }
 
   /*
-   * Battle maths (deterministic):
+   * Battle math (deterministic):
    *   Attack  = troops sent + support (half the troops, rounded down, of every
    *             other friendly tile touching the target)
    *   Defense = troops + terrain bonus + fortification

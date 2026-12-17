@@ -1,5 +1,5 @@
 /*
- * Cornered! — sound effects, synthesised with the Web Audio API (no audio files needed).
+ * Cornered! — sound effects, synthesized with the Web Audio API (no audio files needed).
  */
 (function (root) {
   'use strict';
