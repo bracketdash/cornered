@@ -29,6 +29,8 @@
   function q(app, sel) { return app.root.querySelector(sel); }
   function qa(app, sel) { return Array.prototype.slice.call(app.root.querySelectorAll(sel)); }
   function btn(app, act) { return q(app, '[data-act="' + act + '"]'); }
+  // The title screen's New game opens setup; then pick the mode there.
+  function newGame(app, mode) { click(btn(app, 'new-game')); click(q(app, '[data-key="mode"][data-val="' + mode + '"]')); }
   function at(name) { return (parseInt(name.slice(1), 10) - 1) * 9 + (name.charCodeAt(0) - 65); }
   function tile(app, name) { return app.tileEls[at(name)]; }
   function activeScreen(app) { var s = q(app, '.screen.active'); return s && s.getAttribute('data-screen'); }
@@ -45,7 +47,7 @@
   // Start a game through the setup screen.
   function startGame(app, opts) {
     opts = opts || {};
-    click(btn(app, opts.mode === 'ai' ? 'new-ai' : 'new-local'));
+    newGame(app, opts.mode === 'ai' ? 'ai' : 'local');
     if (opts.mode === 'cpu') click(q(app, '[data-key="mode"][data-val="cpu"]'));
     if (opts.cpu0) click(q(app, '[data-key="cpu0"][data-val="' + opts.cpu0 + '"]'));
     if (opts.cpu1) click(q(app, '[data-key="cpu1"][data-val="' + opts.cpu1 + '"]'));
@@ -70,7 +72,7 @@
 
     it('opens the setup screen in the chosen mode', function () {
       var app = mount();
-      click(btn(app, 'new-ai'));
+      newGame(app, 'ai');
       expect(activeScreen(app)).toBe('setup');
       expect(q(app, '[data-key="level"]')).toBeTruthy();
       click(q(app, '[data-key="mode"][data-val="local"]'));
@@ -81,7 +83,7 @@
 
     it('shows a preview card for every map and selects one', function () {
       var app = mount();
-      click(btn(app, 'new-local'));
+      newGame(app, 'local');
       expect(qa(app, '.map-card').length).toBe(E.MAPS.length + 1);
       click(q(app, '[data-key="mapId"][data-val="rift"]'));
       expect(app.setup.mapId).toBe('rift');
@@ -92,7 +94,7 @@
 
     it('random maps expose a seed that can be rerolled', function () {
       var app = mount();
-      click(btn(app, 'new-local'));
+      newGame(app, 'local');
       click(q(app, '[data-key="mapId"][data-val="random"]'));
       expect(q(app, '[data-ref-seed]')).toBeTruthy();
       var seed = app.setup.seed, tries = 0;
@@ -103,7 +105,7 @@
 
     it('back button returns to the title', function () {
       var app = mount();
-      click(btn(app, 'new-ai'));
+      newGame(app, 'ai');
       click(q(app, '.screen-setup [data-act="to-title"]'));
       expect(activeScreen(app)).toBe('title');
       cleanup();
@@ -112,7 +114,7 @@
     it('remembers setup choices between sessions', function () {
       var storage = UI.memoryStorage();
       var app = mount({}, storage);
-      click(btn(app, 'new-ai'));
+      newGame(app, 'ai');
       click(q(app, '[data-key="level"][data-val="hard"]'));
       cleanup();
       var app2 = mount({}, storage);
@@ -122,7 +124,7 @@
 
     it('builds the game config from setup (names, length, AI name)', function () {
       var app = mount();
-      click(btn(app, 'new-ai'));
+      newGame(app, 'ai');
       click(q(app, '[data-key="level"][data-val="easy"]'));
       click(q(app, '[data-key="length"][data-val="quick"]'));
       var input = q(app, '[data-name="0"]');
@@ -162,7 +164,7 @@
 
     it('a coin toss picks a valid first player', function () {
       var app = mount();
-      click(btn(app, 'new-local'));
+      newGame(app, 'local');
       click(q(app, '[data-key="first"][data-val="random"]'));
       click(btn(app, 'start'));
       expect([0, 1]).toContain(app.state.current);
@@ -211,7 +213,7 @@
     it('clicking an invalid tile shows an error toast', function () {
       var app = startGame(mount());
       click(tile(app, 'E5'));
-      expect(q(app, '.toast.error')).toBeTruthy();
+      expect(q(app, '.hg-toast--bad')).toBeTruthy();
       expect(app.state.reinforcements).toBe(R.BASE_INCOME);
       cleanup();
     });
@@ -414,7 +416,7 @@
     it('canceling the confirmation keeps the turn', function () {
       var app = startGame(mount());
       click(btn(app, 'end'));
-      click(q(app, '.modal [data-act="close-modal"]'));
+      click(q(app, '.hg-modal [data-act="close-modal"]'));
       expect(app.state.current).toBe(0);
       cleanup();
     });
@@ -514,7 +516,7 @@
       var app = startGame(mount({}, storage));
       click(btn(app, 'menu'));
       expect(app.modalKind).toBe('menu');
-      click(q(app, '.modal [data-act="to-title"]'));
+      click(q(app, '.hg-modal [data-act="to-title"]'));
       expect(activeScreen(app)).toBe('title');
       expect(btn(app, 'continue').hidden).toBe(false);
       cleanup();
@@ -547,7 +549,7 @@
       expect(q(app, '.go-hero').textContent).toMatch(/Victory!/);
       expect(q(app, '.go-hero').textContent).toMatch(/stormed the enemy Keep/);
       expect(q(app, '.go-stats')).toBeTruthy();
-      expect(q(app, '.modal svg.chart')).toBeTruthy();
+      expect(q(app, '.hg-modal svg.chart')).toBeTruthy();
       expect(JSON.parse(storage.getItem(UI.KEYS.records)).easy.w).toBe(1);
       expect(storage.getItem(UI.KEYS.save)).toBe(null);
       cleanup();
@@ -559,7 +561,7 @@
       click(tile(app, 'H7')); click(tile(app, 'H8'));
       click(q(app, '[data-act="chart"][data-val="glory"]'));
       expect(q(app, '[data-act="chart"][data-val="glory"]').className).toContain('on');
-      expect(q(app, '.modal svg.chart').getAttribute('aria-label')).toMatch(/glory/);
+      expect(q(app, '.hg-modal svg.chart').getAttribute('aria-label')).toMatch(/glory/);
       cleanup();
     });
 
@@ -567,7 +569,7 @@
       var app = startGame(mount());
       nearWin(app);
       click(tile(app, 'H7')); click(tile(app, 'H8'));
-      expect(q(app, '.go-hero').textContent).toMatch(/Azure Wins!/);
+      expect(q(app, '.go-hero').textContent).toMatch(/Azure wins!/);
       cleanup();
     });
 
@@ -575,7 +577,7 @@
       var app = startGame(mount());
       nearWin(app);
       click(tile(app, 'H7')); click(tile(app, 'H8'));
-      click(q(app, '.modal [data-act="close-modal"]'));
+      click(q(app, '.hg-modal [data-act="close-modal"]'));
       expect(app.modalKind).toBe(null);
       expect(btn(app, 'end').textContent).toMatch(/Results/);
       click(btn(app, 'end'));
@@ -599,7 +601,7 @@
       var storage = UI.memoryStorage();
       var app = startGame(mount({}, storage), { mode: 'ai', level: 'hard', side: 0, first: 0 });
       click(btn(app, 'menu'));
-      click(q(app, '.modal [data-act="resign"]'));
+      click(q(app, '.hg-modal [data-act="resign"]'));
       expect(app.modalKind).toBe('confirm');
       click(btn(app, 'confirm-ok'));
       expect(app.state.winner).toBe(1);
@@ -612,7 +614,7 @@
       var app = startGame(mount());
       click(tile(app, 'B2'));
       click(btn(app, 'menu'));
-      click(q(app, '.modal [data-act="restart"]'));
+      click(q(app, '.hg-modal [data-act="restart"]'));
       click(btn(app, 'confirm-ok'));
       expect(app.state.turn).toBe(1);
       expect(app.state.tiles[at('B2')].troops).toBe(R.START_TROOPS);
@@ -624,7 +626,7 @@
       var app = startGame(mount({}, storage), { mode: 'ai', level: 'normal', side: 0, first: 0 });
       nearWin(app);
       click(tile(app, 'H7')); click(tile(app, 'H8'));
-      click(q(app, '.modal [data-act="to-title"]'));
+      click(q(app, '.hg-modal [data-act="to-title"]'));
       expect(q(app, '[data-ref="records"]').textContent).toMatch(/Captain 1–0/);
       cleanup();
     });
@@ -635,12 +637,12 @@
       var app = mount();
       click(q(app, '.screen-title [data-act="rules"]'));
       expect(app.modalKind).toBe('rules');
-      var pages = qa(app, '.rules-nav button').length;
+      var pages = qa(app, '.hg-rules-nav button').length;
       expect(pages).toBeGreaterThan(5);
-      for (var i = 0; i < pages - 1; i++) click(q(app, '.modal-foot [data-act="rules-page"].btn-primary'));
+      for (var i = 0; i < pages - 1; i++) click(q(app, '.hg-modal-foot [data-act="rules-page"].hg-btn--primary'));
       expect(app.rulesPage).toBe(pages - 1);
-      expect(q(app, '.modal-foot .btn-primary').textContent).toMatch(/Got it/);
-      click(q(app, '.rules-nav button'));
+      expect(q(app, '.hg-modal-foot .hg-btn--primary').textContent).toMatch(/Got it/);
+      click(q(app, '.hg-rules-nav button'));
       expect(app.rulesPage).toBe(0);
       key('ArrowRight');
       expect(app.rulesPage).toBe(1);
@@ -653,7 +655,7 @@
       var app = mount();
       for (var i = 0; i < 8; i++) {
         app.openRules(i);
-        expect(q(app, '.rules-page h3').textContent.length).toBeGreaterThan(3);
+        expect(q(app, '.hg-rules-page h3').textContent.length).toBeGreaterThan(3);
       }
       cleanup();
     });
@@ -674,15 +676,15 @@
       var app = startGame(mount({}, storage));
       click(btn(app, 'settings'));
       expect(app.modalKind).toBe('settings');
-      var cb = q(app, '.modal input[name="forecast"]');
+      var cb = q(app, '.hg-modal input[name="forecast"]');
       cb.checked = false;
       cb.dispatchEvent(new Event('change', { bubbles: true }));
       expect(app.root.classList.contains('no-forecast')).toBe(true);
-      var pat = q(app, '.modal input[name="patterns"]');
+      var pat = q(app, '.hg-modal input[name="patterns"]');
       pat.checked = true;
       pat.dispatchEvent(new Event('change', { bubbles: true }));
       expect(app.root.classList.contains('patterns')).toBe(true);
-      click(q(app, '.modal [data-act="set-anim"][data-val="fast"]'));
+      click(q(app, '.hg-modal [data-act="set-anim"][data-val="fast"]'));
       expect(app.settings.anim).toBe('fast');
       var saved = JSON.parse(storage.getItem(UI.KEYS.settings));
       expect(saved.forecast).toBe(false);
@@ -723,7 +725,7 @@
   describe('UI: AI vs AI', function () {
     it('setup offers a computer for each side', function () {
       var app = mount();
-      click(btn(app, 'new-local'));
+      newGame(app, 'local');
       click(q(app, '[data-key="mode"][data-val="cpu"]'));
       expect(q(app, '[data-key="cpu0"]')).toBeTruthy();
       expect(q(app, '[data-key="cpu1"]')).toBeTruthy();
@@ -746,7 +748,7 @@
       expect(app.levelFor(0)).toBe('normal');
       expect(app.levelFor(1)).toBe('easy');
       expect(app.canAct()).toBe(false);
-      expect(q(app, '[data-ref="p0"] .pc-sub').textContent).toMatch(/Computer \(Captain\)/);
+      expect(q(app, '[data-ref="p0"] .hg-player-sub').textContent).toMatch(/Computer \(Captain\)/);
       cleanup();
     });
 
@@ -754,7 +756,7 @@
       var storage = UI.memoryStorage();
       var app = startGame(mount({}, storage), { mode: 'cpu', cpu0: 'hard', cpu1: 'easy', length: 'quick' });
       return waitFor(function () { return app.state.phase === 'over' && app.modalKind === 'gameover'; }).then(function () {
-        expect(q(app, '.go-hero').textContent).toMatch(/Wins!|Stalemate/);
+        expect(q(app, '.go-hero').textContent).toMatch(/wins!|Stalemate/);
         expect(storage.getItem(UI.KEYS.records)).toBe(null);
         expect(app.state.turn).toBeGreaterThan(4);
         cleanup();
@@ -765,8 +767,8 @@
       var app = startGame(mount(), { mode: 'cpu' });
       app.cancelTimers(); app.session++;
       app.openMenu();
-      expect(q(app, '.modal [data-act="resign"]')).toBe(null);
-      expect(q(app, '.modal [data-act="restart"]')).toBeTruthy();
+      expect(q(app, '.hg-modal [data-act="resign"]')).toBe(null);
+      expect(q(app, '.hg-modal [data-act="restart"]')).toBeTruthy();
       cleanup();
     });
   });
@@ -806,6 +808,85 @@
       }
       expect(app.state.phase).toBe('over');
       expect(app.modalKind).toBe('gameover');
+      cleanup();
+    });
+  });
+  describe('UI: the Hatch Games design system', function () {
+    it('loads the shared files and gives buttons their icons', function () {
+      var app = mount();
+      expect(root.HG && root.HG.version).toBe('1.0.0');
+      expect(document.getElementById('hg-sprite')).toBeTruthy();
+      expect(q(app, '[data-act="new-game"] use').getAttribute('href')).toBe('#hg-i-plus');
+      cleanup();
+    });
+
+    it('the title menu is in the shared order: Continue, New game, Tutorial, How to play, Settings', function () {
+      var app = mount();
+      expect(qa(app, '.hg-menu > button').map(function (b) { return b.getAttribute('data-act'); }))
+        .toEqual(['continue', 'new-game', 'tutorial', 'rules', 'settings']);
+      expect(btn(app, 'new-game').className).toContain('hg-btn--primary');
+      cleanup();
+    });
+
+    it('the top bar has Menu and the name at left, then Undo, a line, and Sound, Log, How to play and Settings at right', function () {
+      var app = startGame(mount(), {});
+      expect(qa(app, '.hg-topbar-start > *').map(function (el) { return el.getAttribute('data-act') || el.className; }))
+        .toEqual(['menu', 'hg-brand brand']);
+      expect(qa(app, '.hg-topbar-end > *').map(function (el) { return el.getAttribute('data-act') || el.className; }))
+        .toEqual(['undo', 'hg-topbar-sep', 'toggle-sound', 'log', 'rules', 'settings']);
+      expect(q(app, '.hg-actionbar [data-act="undo"]')).toBe(null);
+      expect(q(app, '[data-ref="meta"]').textContent).toMatch(/Round 1/);
+      cleanup();
+    });
+
+    it('the Menu is in the shared order, and Settings goes back to it', function () {
+      var app = startGame(mount(), {});
+      key('Escape');
+      expect(app.modalKind).toBe('menu');
+      expect(qa(app, '.hg-menu-list > button').map(function (b) { return b.getAttribute('data-act'); }))
+        .toEqual(['close-modal', 'rules', 'log', 'settings', 'restart', 'resign', 'to-title']);
+      click(q(app, '.hg-modal [data-act="settings"]'));
+      expect(app.modalKind).toBe('settings');
+      click(q(app, '.hg-modal-foot [data-act="menu"]'));
+      expect(app.modalKind).toBe('menu');
+      cleanup();
+    });
+
+    it('below 1100px the Log button and L open the log drawer', function () {
+      var app = startGame(mount(), {});
+      app.isWide = function () { return false; };
+      click(btn(app, 'log'));
+      expect(q(app, '[data-ref="logDrawer"]').className).toContain('is-open');
+      expect(q(app, '[data-ref="logDrawerList"]').textContent.length).toBeGreaterThan(0);
+      key('l');
+      expect(q(app, '[data-ref="logDrawer"]').className).not.toContain('is-open');
+      cleanup();
+    });
+
+    it('from 1100px, where the log has its own column, L flashes that column and opens no drawer', function () {
+      var app = startGame(mount(), {});
+      app.isWide = function () { return true; };
+      key('l');
+      expect(q(app, '[data-ref="logDrawer"]').className).not.toContain('is-open');
+      expect(q(app, '[data-ref="log"]').parentNode.className).toContain('cn-flash');
+      cleanup();
+    });
+
+    it('a resignation names the winner in the log', function () {
+      var app = startGame(mount(), {});
+      app.state.log.push({ turn: 3, round: 2, player: 1, text: 'Victory: the other side resigned!' });
+      expect(app.logText(app.state.log[app.state.log.length - 1])).toMatch(/^<b>.+ wins:<\/b> the other side resigned!$/);
+      cleanup();
+    });
+
+    it('Continue says which battle it picks up', function () {
+      var storage = UI.memoryStorage();
+      startGame(mount({}, storage), {});
+      cleanup();
+      var app = mount({}, storage);
+      expect(btn(app, 'continue').hidden).toBe(false);
+      expect(q(app, '[data-ref="continueSub"]').textContent).toMatch(/Round 1 · Azure vs Ember/);
+      expect(btn(app, 'new-game').className).not.toContain('hg-btn--primary');
       cleanup();
     });
   });

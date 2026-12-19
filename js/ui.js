@@ -158,71 +158,83 @@
     return sprite() +
       '<div class="app-bg"></div>' +
       // title
-      '<section class="screen screen-title" data-screen="title">' +
-        '<div class="title-wrap">' +
+      '<section class="screen screen-title hg-title" data-screen="title">' +
+        '<div class="hg-title-words">' +
           '<div class="logo"><div class="logo-mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
-          '<h1 class="logo-text">CORNERED<span>!</span></h1><p class="tagline">Supply lines · Sieges · Glory</p></div>' +
-          '<nav class="menu">' +
-            '<button class="btn btn-primary btn-lg" data-act="continue" data-ref="continueBtn" hidden>' + icon('play') + 'Continue Battle</button>' +
-            '<button class="btn btn-primary btn-lg" data-act="new-ai" data-ref="newAiBtn">' + icon('cpu') + 'Play vs Computer</button>' +
-            '<button class="btn btn-lg" data-act="new-local">' + icon('users') + 'Two Players · Same Screen</button>' +
-            '<button class="btn btn-ghost" data-act="tutorial">' + icon('learn') + 'Tutorial</button>' +
-            '<button class="btn btn-ghost" data-act="rules">' + icon('book') + 'How to Play</button>' +
-            '<button class="btn btn-ghost" data-act="settings">' + icon('gear') + 'Settings</button>' +
+          '<h1 class="logo-text">CORNERED<span>!</span></h1><p class="hg-tagline">Supply lines · Sieges · Glory</p></div>' +
+          // The title menu, in the order every Hatch game uses.
+          '<nav class="hg-menu" aria-label="Main menu">' +
+            '<button class="hg-btn hg-btn--primary hg-btn--lg" data-act="continue" data-ref="continueBtn" hidden>' + HG.icon('play') + '<span class="hg-btn-text"><span>Continue</span><span class="hg-btn-sub" data-ref="continueSub"></span></span></button>' +
+            '<button class="hg-btn hg-btn--primary hg-btn--lg" data-act="new-game" data-ref="newBtn">' + HG.icon('plus') + 'New game</button>' +
+            '<button class="hg-btn hg-btn--ghost" data-act="tutorial">' + HG.icon('learn') + 'Tutorial</button>' +
+            '<button class="hg-btn hg-btn--ghost" data-act="rules">' + HG.icon('book') + 'How to play</button>' +
+            '<button class="hg-btn hg-btn--ghost" data-act="settings">' + HG.icon('settings') + 'Settings</button>' +
           '</nav>' +
-          '<div class="records" data-ref="records"></div>' +
+          '<div class="hg-records" data-ref="records"></div>' +
         '</div>' +
-        '<div class="title-board-wrap"><div class="title-board">' + miniBoard(HERO) + '</div></div>' +
+        '<div class="title-board-wrap hg-title-art"><div class="title-board">' + miniBoard(HERO) + '</div></div>' +
       '</section>' +
       // setup
-      '<section class="screen screen-setup" data-screen="setup">' +
-        '<div class="setup-card panel">' +
-          '<div class="setup-head"><button class="icon-btn" data-act="to-title" title="Back">' + icon('back') + '</button><h2>New Battle</h2></div>' +
-          '<div class="setup-body" data-ref="setupBody"></div>' +
-          '<div class="setup-foot"><span class="summary" data-ref="setupSummary"></span><button class="btn btn-primary btn-lg" data-act="start" data-ref="startBtn">' + icon('flag') + 'Start Battle</button></div>' +
+      '<section class="screen screen-setup hg-setup" data-screen="setup">' +
+        '<div class="hg-setup-card">' +
+          '<div class="hg-setup-head"><button class="hg-icon-btn" data-act="to-title" title="Back to the main menu" aria-label="Back">' + HG.icon('back') + '</button><h2>New game</h2></div>' +
+          '<div class="hg-setup-body" data-ref="setupBody"></div>' +
+          '<div class="hg-setup-foot"><span class="hg-setup-summary" data-ref="setupSummary"></span><button class="hg-btn hg-btn--primary hg-btn--lg" data-act="start" data-ref="startBtn">' + icon('flag') + 'Start battle</button></div>' +
         '</div>' +
       '</section>' +
       // game
       '<section class="screen screen-game" data-screen="game">' +
-        '<header class="topbar">' +
-          '<button class="icon-btn" data-act="menu" title="Menu (Esc)" aria-label="Menu">' + icon('menu') + '</button>' +
-          '<div class="top-title"><span class="brand">CORNERED<span>!</span></span><span class="top-meta" data-ref="meta"></span></div>' +
-          '<div class="top-actions">' +
-            '<button class="icon-btn" data-act="toggle-sound" data-ref="soundBtn" title="Sound (M)" aria-label="Toggle sound"></button>' +
-            '<button class="icon-btn" data-act="rules" title="How to play (H)" aria-label="How to play">' + icon('help') + '</button>' +
-            '<button class="icon-btn" data-act="settings" title="Settings" aria-label="Settings">' + icon('gear') + '</button>' +
+        // The top bar every Hatch game uses: Menu and the name at left, status in the middle,
+        // then the game's own group (Cornered has Undo), a thin line, and Sound, Log,
+        // How to play and Settings at right.
+        '<header class="hg-topbar">' +
+          '<div class="hg-topbar-start">' +
+            '<button class="hg-icon-btn" data-act="menu" title="Menu (Esc)" aria-label="Menu">' + HG.icon('menu') + '</button>' +
+            '<div class="hg-brand brand" title="Cornered!"><span class="hg-brand-mark" aria-hidden="true">' + HG.icon('flag') + '</span><span class="hg-brand-name">CORNERED<em>!</em></span></div>' +
+          '</div>' +
+          '<div class="hg-topbar-status" role="status" data-ref="meta"></div>' +
+          '<div class="hg-topbar-end">' +
+            '<button class="hg-icon-btn" data-act="undo" data-ref="undoBtn" title="Undo (Z or Ctrl+Z)" aria-label="Undo">' + HG.icon('undo') + '</button>' +
+            '<span class="hg-topbar-sep" aria-hidden="true"></span>' +
+            '<button class="hg-icon-btn hg-phone-hide" data-act="toggle-sound" data-ref="soundBtn" title="Sound on or off (M)" aria-label="Sound" aria-pressed="true"></button>' +
+            '<button class="hg-icon-btn hg-phone-hide cn-log-btn" data-act="log" data-ref="logBtn" title="Battle log (L)" aria-label="Battle log">' + HG.icon('log') + '</button>' +
+            '<button class="hg-icon-btn hg-phone-hide" data-act="rules" title="How to play (?)" aria-label="How to play">' + HG.icon('help') + '</button>' +
+            '<button class="hg-icon-btn" data-act="settings" title="Settings" aria-label="Settings">' + HG.icon('settings') + '</button>' +
           '</div>' +
         '</header>' +
         '<div class="game-grid">' +
           '<aside class="side side-left">' +
-            '<div class="pcard c0" data-ref="p0"></div>' +
-            '<div class="turn-card panel" data-ref="turnCard"></div>' +
-            '<div class="pcard c1" data-ref="p1"></div>' +
+            '<div class="hg-player pcard c0 hg-p0" data-ref="p0"></div>' +
+            '<div class="turn-card hg-panel" data-ref="turnCard"></div>' +
+            '<div class="hg-player pcard c1 hg-p1" data-ref="p1"></div>' +
           '</aside>' +
           '<main class="board-area"><div class="board-frame" data-ref="frame">' +
             '<div class="board" data-ref="board" role="grid" aria-label="Battlefield"></div>' +
             '<div class="fx" data-ref="fx"></div>' +
           '</div></main>' +
           '<aside class="side side-right">' +
-            '<div class="inspector panel" data-ref="inspector" aria-live="polite"></div>' +
-            '<div class="log panel"><h3>Battle Log</h3><ol data-ref="log"></ol></div>' +
+            '<div class="inspector hg-panel" data-ref="inspector" aria-live="polite"></div>' +
+            '<div class="log hg-panel"><h3>Battle log</h3><ol class="hg-log" data-ref="log"></ol></div>' +
           '</aside>' +
         '</div>' +
-        '<footer class="actionbar">' +
-          '<div class="hint" data-ref="hint" aria-live="polite"></div>' +
-          '<div class="controls">' +
-            '<div class="sendctl" data-ref="sendCtl" title="Troops to send ([ and ])"><button data-act="send-dec" aria-label="Send fewer">−</button><span class="v" data-ref="sendVal"></span><button data-act="send-inc" aria-label="Send more">+</button><span class="lbl">to send</span></div>' +
-            '<button class="btn" data-act="auto" data-ref="autoBtn" title="Let your advisor place your reinforcements">Auto-place<kbd>A</kbd></button>' +
-            '<button class="btn" data-act="done-muster" data-ref="doneBtn">Done placing<kbd>D</kbd></button>' +
-            '<button class="btn" data-act="fortify" data-ref="fortBtn">' + icon('shield') + 'Fortify<kbd>F</kbd></button>' +
-            '<button class="btn" data-act="undo" data-ref="undoBtn">' + icon('undo') + 'Undo<kbd>Z</kbd></button>' +
-            '<button class="btn btn-primary" data-act="end" data-ref="endBtn">End Turn<kbd>E</kbd></button>' +
+        '<footer class="hg-actionbar">' +
+          '<div class="hg-prompt" data-ref="hint" aria-live="polite"></div>' +
+          '<div class="hg-actions">' +
+            '<div class="hg-stepper" data-ref="sendCtl" title="Troops to send ([ and ])"><button data-act="send-dec" aria-label="Send fewer">' + HG.icon('minus') + '</button><span class="hg-stepper-val" data-ref="sendVal"></span><button data-act="send-inc" aria-label="Send more">' + HG.icon('plus') + '</button><span class="hg-stepper-label">to send</span></div>' +
+            '<button class="hg-btn" data-act="auto" data-ref="autoBtn" title="Let your advisor place your reinforcements">Auto-place<kbd class="hg-kbd">A</kbd></button>' +
+            '<button class="hg-btn" data-act="done-muster" data-ref="doneBtn">Done placing<kbd class="hg-kbd">D</kbd></button>' +
+            '<button class="hg-btn" data-act="fortify" data-ref="fortBtn">' + icon('shield') + 'Fortify<kbd class="hg-kbd">F</kbd></button>' +
+            '<button class="hg-btn hg-btn--primary" data-act="end" data-ref="endBtn">End turn<kbd class="hg-kbd">E</kbd></button>' +
           '</div>' +
         '</footer>' +
-        '<div class="turn-banner" data-ref="banner"></div>' +
+        '<div class="hg-turn-banner" data-ref="banner"></div>' +
       '</section>' +
-      '<div class="modal-layer" data-ref="modalLayer" hidden><div class="modal panel" role="dialog" aria-modal="true" data-ref="modal"></div></div>' +
-      '<div class="toasts" data-ref="toasts" aria-live="assertive"></div>' +
+      '<aside class="hg-drawer" data-ref="logDrawer" aria-label="Battle log">' +
+        '<div class="hg-drawer-head"><h2>Battle log</h2><button class="hg-icon-btn" data-act="log" aria-label="Close the log">' + HG.icon('close') + '</button></div>' +
+        '<div class="hg-drawer-body"><ol class="hg-log" data-ref="logDrawerList"></ol></div>' +
+      '</aside>' +
+      '<div class="hg-modal-layer" data-ref="modalLayer" hidden><div class="hg-modal" role="dialog" aria-modal="true" data-ref="modal"></div></div>' +
+      '<div class="hg-toasts" data-ref="toasts" aria-live="assertive"></div>' +
       '<canvas class="confetti" data-ref="confetti" hidden></canvas>';
   }
 
@@ -344,44 +356,48 @@
   };
 
   App.prototype.renderTitle = function () {
-    this.$.continueBtn.hidden = !this.hasSave();
-    this.$.newAiBtn.classList.toggle('btn-primary', !this.hasSave());
+    var saved = this.hasSave() && this.load(KEYS.save);
+    this.$.continueBtn.hidden = !saved;
+    if (saved) this.$.continueSub.textContent = 'Round ' + saved.state.round + ' · ' + saved.config.names.join(' vs ');
+    // Only one gold button: Continue when there's a battle to go back to, else New game.
+    this.$.newBtn.classList.toggle('hg-btn--primary', !saved);
     var rec = this.load(KEYS.records) || {}, parts = [];
     ['easy', 'normal', 'hard'].forEach(function (l) {
       var r = rec[l];
-      if (r && (r.w || r.l || r.d)) parts.push('<span class="rec">' + AI.LEVELS[l].name + ' <b>' + r.w + '–' + r.l + '</b>' + (r.d ? ' (' + r.d + ' drawn)' : '') + '</span>');
+      if (r && (r.w || r.l || r.d)) parts.push('<span class="hg-record">' + AI.LEVELS[l].name + ' <b>' + r.w + '–' + r.l + '</b>' + (r.d ? ' (' + r.d + ' drawn)' : '') + '</span>');
     });
-    if (rec.local) parts.push('<span class="rec">Local battles <b>' + rec.local + '</b></span>');
-    this.$.records.innerHTML = parts.length ? icon('trophy') + ' ' + parts.join('') : '<span>No battles fought yet. Your record will appear here.</span>';
+    if (rec.local) parts.push('<span class="hg-record">Local battles <b>' + rec.local + '</b></span>');
+    this.$.records.innerHTML = parts.length ? parts.join('') : '<span class="hg-record">No battles fought yet. Your record will appear here.</span>';
   };
 
   // ------------------------------------------------------------------ setup screen
   App.prototype.renderSetup = function () {
     var s = this.setup, ai = s.mode === 'ai';
     function seg(name, options) {
-      return '<div class="seg" role="radiogroup">' + options.map(function (o) {
+      return '<div class="hg-seg" role="radiogroup">' + options.map(function (o) {
         var on = String(s[name]) === String(o.v);
-        return '<button type="button" role="radio" aria-checked="' + on + '" class="' + (on ? 'on ' : '') + (o.cls || '') + '" data-act="setup" data-key="' + name + '" data-val="' + o.v + '">' + o.label + (o.small ? '<small>' + o.small + '</small>' : '') + '</button>';
+        var pc = o.cls === 'c0' || o.cls === 'c1' ? ' hg-seg-pc hg-p' + o.cls.slice(1) : '';
+        return '<button type="button" role="radio" aria-checked="' + on + '" class="' + (on ? 'on ' : '') + (o.cls || '') + pc + '" data-act="setup" data-key="' + name + '" data-val="' + o.v + '">' + o.label + (o.small ? '<small>' + o.small + '</small>' : '') + '</button>';
       }).join('') + '</div>';
     }
     var html = '';
     var levels = [{ v: 'easy', label: 'Recruit', small: 'Gentle' }, { v: 'normal', label: 'Captain', small: 'Solid' }, { v: 'hard', label: 'Warlord', small: 'Ruthless' }];
-    html += '<div class="field"><span class="field-label">Mode</span>' + seg('mode', [{ v: 'ai', label: 'Vs Computer' }, { v: 'local', label: 'Two Players' }, { v: 'cpu', label: 'AI vs AI' }]) + '</div>';
+    html += '<div class="hg-field"><span class="hg-label">Mode</span>' + seg('mode', [{ v: 'ai', label: 'Vs Computer' }, { v: 'local', label: 'Two Players' }, { v: 'cpu', label: 'AI vs AI' }]) + '</div>';
     if (s.mode === 'cpu') {
-      html += '<div class="field"><span class="field-label">Azure computer</span>' + seg('cpu0', levels) + '</div>';
-      html += '<div class="field"><span class="field-label">Ember computer</span>' + seg('cpu1', levels) + '</div>';
+      html += '<div class="hg-field"><span class="hg-label">Azure computer</span>' + seg('cpu0', levels) + '</div>';
+      html += '<div class="hg-field"><span class="hg-label">Ember computer</span>' + seg('cpu1', levels) + '</div>';
     } else if (ai) {
-      html += '<div class="field"><span class="field-label">Opponent</span>' + seg('level', [
+      html += '<div class="hg-field"><span class="hg-label">Opponent</span>' + seg('level', [
         { v: 'easy', label: 'Recruit', small: 'Gentle' }, { v: 'normal', label: 'Captain', small: 'Solid' }, { v: 'hard', label: 'Warlord', small: 'Ruthless' }]) + '</div>';
-      html += '<div class="field"><span class="field-label">Your army</span>' + seg('side', [{ v: 0, label: 'Azure', cls: 'c0' }, { v: 1, label: 'Ember', cls: 'c1' }]) + '</div>';
-      html += '<div class="field"><span class="field-label">Your name</span><div class="name-wrap c' + s.side + '"><input class="text-input" maxlength="18" placeholder="Commander" data-name="' + s.side + '" value="' + esc(s.names[s.side]) + '"></div></div>';
+      html += '<div class="hg-field"><span class="hg-label">Your army</span>' + seg('side', [{ v: 0, label: 'Azure', cls: 'c0' }, { v: 1, label: 'Ember', cls: 'c1' }]) + '</div>';
+      html += '<div class="hg-field"><span class="hg-label">Your name</span><div class="name-wrap c' + s.side + '"><input class="hg-input" maxlength="18" placeholder="Commander" data-name="' + s.side + '" value="' + esc(s.names[s.side]) + '"></div></div>';
     } else {
-      html += '<div class="field"><span class="field-label">Commanders</span><div class="names">' +
-        '<div class="name-wrap c0"><input class="text-input" maxlength="18" placeholder="Azure" data-name="0" value="' + esc(s.names[0]) + '" aria-label="Azure commander name"></div>' +
-        '<div class="name-wrap c1"><input class="text-input" maxlength="18" placeholder="Ember" data-name="1" value="' + esc(s.names[1]) + '" aria-label="Ember commander name"></div></div></div>';
+      html += '<div class="hg-field"><span class="hg-label">Commanders</span><div class="names">' +
+        '<div class="name-wrap c0"><input class="hg-input" maxlength="18" placeholder="Azure" data-name="0" value="' + esc(s.names[0]) + '" aria-label="Azure commander name"></div>' +
+        '<div class="name-wrap c1"><input class="hg-input" maxlength="18" placeholder="Ember" data-name="1" value="' + esc(s.names[1]) + '" aria-label="Ember commander name"></div></div></div>';
     }
-    html += '<div class="field"><span class="field-label">First move</span>' + seg('first', [{ v: 'random', label: 'Coin toss' }, { v: 0, label: 'Azure', cls: 'c0' }, { v: 1, label: 'Ember', cls: 'c1' }]) + '</div>';
-    html += '<div class="field wide"><span class="field-label">Battlefield</span><div class="maps">';
+    html += '<div class="hg-field"><span class="hg-label">First move</span>' + seg('first', [{ v: 'random', label: 'Coin toss' }, { v: 0, label: 'Azure', cls: 'c0' }, { v: 1, label: 'Ember', cls: 'c1' }]) + '</div>';
+    html += '<div class="hg-field hg-field--wide"><span class="hg-label">Battlefield</span><div class="maps">';
     E.MAPS.concat([{ id: 'random', name: 'Random', blurb: 'A fresh battlefield every time.' }]).forEach(function (m) {
       var rows = m.id === 'random' ? E.generateMap(s.seed).rows : m.rows;
       html += '<button type="button" class="map-card' + (s.mapId === m.id ? ' on' : '') + '" data-act="setup" data-key="mapId" data-val="' + m.id + '"' + (m.id === 'random' ? ' data-ref-random' : '') + '>' +
@@ -389,11 +405,11 @@
     });
     html += '</div>';
     if (s.mapId === 'random') {
-      html += '<div class="seed-row"><span class="field-label">Seed</span><input class="text-input" type="number" min="1" data-ref-seed value="' + s.seed + '" aria-label="Map seed">' +
-        '<button type="button" class="btn" data-act="reroll">' + icon('shuffle') + 'Reroll</button></div>';
+      html += '<div class="seed-row"><span class="hg-label">Seed</span><input class="hg-input" type="number" min="1" data-ref-seed value="' + s.seed + '" aria-label="Map seed">' +
+        '<button type="button" class="hg-btn" data-act="reroll">' + icon('shuffle') + 'Reroll</button></div>';
     }
     html += '</div>';
-    html += '<div class="field wide"><span class="field-label">Game length</span>' + seg('length', [
+    html += '<div class="hg-field hg-field--wide"><span class="hg-label">Game length</span>' + seg('length', [
       { v: 'quick', label: 'Quick', small: '15 Glory · 20 rounds' }, { v: 'standard', label: 'Standard', small: '20 Glory · 30 rounds' }, { v: 'epic', label: 'Epic', small: '30 Glory · 40 rounds' }]) + '</div>';
     this.$.setupBody.innerHTML = html;
     var L = LENGTHS[s.length] || LENGTHS.standard;
@@ -493,6 +509,7 @@
     this.busy = false;
     this.closeModal(true);
     this.stopConfetti();
+    this.toggleLog(false);
     this.showScreen('title');
   };
 
@@ -523,11 +540,11 @@
   App.prototype.banner = function (p, pre) {
     if (this.instant || !this.settings.anim || this.settings.anim === 'off') return;
     var b = this.$.banner, s = this.state;
-    var who = this.config.mode === 'ai' && p === this.config.humanSide ? 'Your Turn' : this.name(p) + (/s$/i.test(this.name(p)) ? '’' : '’s') + ' Turn';
-    b.className = 'turn-banner c' + p;
-    b.innerHTML = '<div class="tb-small">' + esc(pre || 'Round ' + s.round + (s.maxRounds ? ' of ' + s.maxRounds : '')) + '</div><div class="tb-big">' + esc(who) + '</div>';
+    var who = this.config.mode === 'ai' && p === this.config.humanSide ? 'Your turn' : this.name(p) + (/s$/i.test(this.name(p)) ? '’' : '’s') + ' turn';
+    b.className = 'hg-turn-banner hg-p' + p;
+    b.innerHTML = '<div class="hg-turn-banner-small">' + esc(pre || 'Round ' + s.round + (s.maxRounds ? ' of ' + s.maxRounds : '')) + '</div><div class="hg-turn-banner-big">' + esc(who) + '</div>';
     void b.offsetWidth;
-    b.classList.add('show');
+    b.classList.add('is-showing');
   };
 
   // ------------------------------------------------------------------ AI turn
@@ -717,7 +734,7 @@
     var unused = s.phase === 'muster' ? s.reinforcements + ' reinforcement' + (s.reinforcements === 1 ? '' : 's') :
       (s.ordersLeft > 0 ? s.ordersLeft + ' order' + (s.ordersLeft === 1 ? '' : 's') : null);
     if (this.settings.confirmEnd && unused) {
-      this.confirm('End your turn?', 'You still have <b>' + unused + '</b> left. ' + (s.phase === 'muster' ? 'Unplaced reinforcements are lost.' : 'Unused orders are lost.'), 'End Turn', false, function () {
+      this.confirm('End your turn?', 'You still have <b>' + unused + '</b> left. ' + (s.phase === 'muster' ? 'Unplaced reinforcements are lost.' : 'Unused orders are lost.'), 'End turn', false, function () {
         self.act({ type: 'end' });
       });
       return;
@@ -793,26 +810,26 @@
   App.prototype.showGameOver = function () {
     var s = this.state, w = s.winner, title, cls;
     if (w === -1) { title = 'Stalemate'; cls = 'draw'; }
-    else if (this.config.mode === 'ai') { title = w === this.config.humanSide ? 'Victory!' : 'Defeat'; cls = 'c' + w; }
-    else { title = this.name(w) + ' Wins!'; cls = 'c' + w; }
+    else if (this.config.mode === 'ai') { title = w === this.config.humanSide ? 'Victory!' : 'Defeat'; cls = 'c' + w + ' hg-p' + w; }
+    else { title = this.name(w) + ' wins!'; cls = 'c' + w + ' hg-p' + w; }
     var st = s.stats, a = E.score(s, 0), b = E.score(s, 1);
     function row(label, v0, v1, lowBetter) {
       var best0 = lowBetter ? v0 < v1 : v0 > v1, best1 = lowBetter ? v1 < v0 : v1 > v0;
-      return '<tr><td>' + label + '</td><td class="' + (best0 ? 'best' : '') + '">' + v0 + '</td><td class="' + (best1 ? 'best' : '') + '">' + v1 + '</td></tr>';
+      return '<tr><td>' + label + '</td><td class="' + (best0 ? 'hg-best' : '') + '">' + v0 + '</td><td class="' + (best1 ? 'hg-best' : '') + '">' + v1 + '</td></tr>';
     }
-    var html = '<div class="modal-body">' +
-      '<div class="go-hero ' + cls + '"><div class="t">' + esc(title) + '</div><div class="s">' + esc(this.reasonText()) + '</div></div>' +
-      '<table class="go-stats"><thead><tr><th></th><th class="c0">' + esc(this.name(0)) + '</th><th class="c1">' + esc(this.name(1)) + '</th></tr></thead><tbody>' +
+    var html = '<div class="hg-modal-head"><h2>Results</h2><button class="hg-icon-btn" data-act="close-modal" aria-label="Close">' + HG.icon('close') + '</button></div><div class="hg-modal-body">' +
+      '<div class="hg-results-hero go-hero ' + cls + '"><div class="hg-results-icon" aria-hidden="true">' + HG.icon(w === -1 ? 'flag' : 'trophy') + '</div><h2 class="hg-results-title">' + esc(title) + '</h2><p class="hg-results-sub">' + esc(this.reasonText()) + '</p></div>' +
+      '<div class="hg-table-wrap"><table class="hg-table go-stats"><thead><tr><th></th><th class="c0">' + esc(this.name(0)) + '</th><th class="c1">' + esc(this.name(1)) + '</th></tr></thead><tbody>' +
       row('Glory', a.glory, b.glory) + row('Tiles held', a.tiles, b.tiles) + row('Troops on the field', a.troops, b.troops) +
       row('Tiles captured', st.captures[0], st.captures[1]) + row('Attacks won', st.attackWins[0] + ' / ' + st.attacks[0], st.attackWins[1] + ' / ' + st.attacks[1]) +
       row('Enemy troops defeated', st.killed[0], st.killed[1]) + row('Troops lost', st.lost[0], st.lost[1], true) +
-      '</tbody></table>' +
-      '<div class="chart-tabs" data-ref-tabs>' + ['tiles', 'troops', 'glory'].map(function (k) {
+      '</tbody></table></div>' +
+      '<div class="hg-seg hg-seg--sm hg-seg--inline chart-tabs" data-ref-tabs>' + ['tiles', 'troops', 'glory'].map(function (k) {
         return '<button type="button" data-act="chart" data-val="' + k + '" class="' + (this.chartKey === k ? 'on' : '') + '">' + { tiles: 'Territory', troops: 'Troops', glory: 'Glory' }[k] + '</button>';
       }, this).join('') + '</div>' +
       '<div data-ref-chart>' + this.chartSVG(this.chartKey) + '</div>' +
-      '</div><div class="modal-foot"><button class="btn btn-ghost" data-act="to-title">Main Menu</button><button class="btn btn-ghost" data-act="close-modal">View Board</button><span class="spacer"></span>' +
-      '<button class="btn" data-act="new-same-mode">New Battle</button><button class="btn btn-primary" data-act="rematch">' + icon('refresh') + 'Rematch</button></div>';
+      '</div><div class="hg-modal-foot"><button class="hg-btn hg-btn--ghost" data-act="to-title">Main menu</button><button class="hg-btn hg-btn--ghost" data-act="close-modal">View board</button><span class="hg-spacer"></span>' +
+      '<button class="hg-btn" data-act="new-same-mode">New game</button><button class="hg-btn hg-btn--primary" data-act="rematch">' + HG.icon('refresh') + 'Rematch</button></div>';
     this.openModal('gameover', html, { wide: true });
   };
 
@@ -822,6 +839,7 @@
     var W = 640, H = 180, P = 28, max = 1;
     hist.forEach(function (h) { var v = h[key] || [0, 0]; max = Math.max(max, v[0], v[1]); });
     if (key === 'glory') max = Math.max(max, this.state.gloryTarget);
+    max = Math.ceil(Math.max(4, max) / 4) * 4; // five whole-number labels, never "1, 1, 1, 0, 0"
     var n = Math.max(1, hist.length - 1);
     function pt(i, v) { return (P + (W - 2 * P) * i / n).toFixed(1) + ',' + (H - P - (H - 2 * P) * v / max).toFixed(1); }
     var out = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + key + ' over time">';
@@ -931,12 +949,12 @@
       var sub = !self.isHuman(p) ? ARMY[p] + ' · Computer (' + AI.LEVELS[self.levelFor(p)].name + ')' : (self.config.mode === 'ai' ? ARMY[p] + ' · You' : ARMY[p] + ' · Commander');
       var active = s.phase !== 'over' && s.current === p;
       var flag = s.phase === 'over' ? '' : (!self.isHuman(p) ? 'THINKING' : 'TO MOVE');
-      el.className = 'pcard c' + p + (active ? ' active' : '');
+      el.className = 'hg-player pcard c' + p + ' hg-p' + p + (active ? ' is-active' : '');
       var keepT = s.tiles[s.keeps[p]];
-      var html = '<div class="pc-head"><div class="pc-swatch">' + icon(self.isHuman(p) ? 'flag' : 'cpu') + '</div><div class="pc-titles"><div class="pc-name">' + esc(self.name(p)) + '</div><div class="pc-sub">' + esc(sub) + '</div></div><span class="pc-flag">' + flag + '</span></div>' +
+      var html = '<div class="hg-player-head"><div class="pc-swatch">' + icon(self.isHuman(p) ? 'flag' : 'cpu') + '</div><div class="pc-titles"><div class="hg-player-name">' + esc(self.name(p)) + '</div><div class="hg-player-sub">' + esc(sub) + '</div></div><span class="hg-turn-flag">' + flag + '</span></div>' +
         '<div class="glory" title="Glory: first to ' + target + ' wins"><div class="glory-top">' + icon('star') + '<b>' + g + '</b> / ' + target + ' Glory<span class="rate">' + (rate ? '+' + rate + ' next turn' : 'no income') + '</span></div>' +
         '<div class="glory-bar"><i class="fill" style="width:' + fill + '%"></i><i class="proj" style="left:' + fill + '%;width:' + proj + '%"></i></div></div>' +
-        '<div class="pc-stats"><div><b>' + troops + '</b><span>Troops</span></div><div><b>' + tiles + '</b><span>Tiles</span></div><div title="Reinforcements next turn"><b>+' + inc.total + '</b><span>Income</span></div></div>';
+        '<div class="hg-stats"><div class="hg-stat"><b>' + troops + '</b><span>Troops</span></div><div class="hg-stat"><b>' + tiles + '</b><span>Tiles</span></div><div class="hg-stat" title="Reinforcements next turn"><b>+' + inc.total + '</b><span>Income</span></div></div>';
       var warns = [];
       if (cut) warns.push(cut + ' tile' + (cut > 1 ? 's' : '') + ' cut off');
       if (keepT.owner === p && E.defenseOf(s, s.keeps[p]) <= 4 && E.neighbors(s, s.keeps[p]).some(function (n) { return s.tiles[n].owner === 1 - p; })) warns.push('Keep under threat');
@@ -949,7 +967,7 @@
     var s = this.state, html;
     if (s.phase === 'over') {
       html = '<div class="tc-round"><span>Round <b>' + s.round + '</b></span><span>Battle over</span></div>' +
-        '<button class="btn btn-primary" data-act="results">' + icon('trophy') + 'Results</button>';
+        '<button class="hg-btn" data-act="results">' + icon('trophy') + 'Results</button>';
     } else {
       // one diamond per order; a bonus order from Momentum shows as an extra white diamond
       var muster = s.phase === 'muster', pips = '';
@@ -972,8 +990,7 @@
     this.$.fortBtn.hidden = !orders || over;
     var fortTarget = this.selected;
     this.$.fortBtn.disabled = !can || s.ordersLeft <= 0 || fortTarget == null || s.tiles[fortTarget].fort;
-    this.$.undoBtn.disabled = !can || !this.undoStack.length;
-    this.$.undoBtn.hidden = over;
+    this.$.undoBtn.disabled = !can || over || !this.undoStack.length;
     var max = this.sendMax();
     var showSend = can && orders && this.selected != null && max >= 1 && s.ordersLeft > 0;
     this.$.sendCtl.hidden = !showSend;
@@ -982,17 +999,17 @@
       this.$.sendVal.textContent = n;
       this.$.sendCtl.querySelector('[data-act="send-dec"]').disabled = n <= 1;
       this.$.sendCtl.querySelector('[data-act="send-inc"]').disabled = n >= max;
-      this.$.sendCtl.querySelector('.lbl').textContent = n === max ? 'to send (all)' : 'to send';
+      this.$.sendCtl.querySelector('.hg-stepper-label').textContent = n === max ? 'to send (all)' : 'to send';
     }
     var end = this.$.endBtn;
     if (over) {
       end.innerHTML = icon('trophy') + 'Results';
       end.disabled = false;
-      end.classList.remove('pulse');
+      end.classList.remove('hg-btn--pulse');
     } else {
-      end.innerHTML = 'End Turn<kbd>E</kbd>';
+      end.innerHTML = 'End turn<kbd class="hg-kbd">E</kbd>';
       end.disabled = !can;
-      end.classList.toggle('pulse', can && orders && s.ordersLeft === 0);
+      end.classList.toggle('hg-btn--pulse', can && orders && s.ordersLeft === 0);
     }
   };
 
@@ -1000,7 +1017,7 @@
     var s = this.state, html;
     var who = '<span class="who c' + s.current + '">' + esc(this.name(s.current)) + '</span>';
     if (s.phase === 'over') html = 'The battle is over. ' + esc(this.reasonText());
-    else if (!this.isHumanTurn()) html = '<span class="spinner"></span>' + who + ' is plotting their moves…';
+    else if (!this.isHumanTurn()) html = '<span class="hg-spinner"></span>' + who + ' is plotting their moves…';
     else if (s.phase === 'muster') html = (this.config.mode === 'local' ? who + ' — ' : '') + '<b>Muster:</b> place <b>' + s.reinforcements + '</b> reinforcement' + (s.reinforcements === 1 ? '' : 's') + ' on your glowing tiles. Shift-click to fill a tile.';
     else if (s.ordersLeft <= 0) html = 'No orders left. <b>End your turn</b> when ready.';
     else if (this.selected == null) html = (this.config.mode === 'local' ? who + ' — ' : '') + '<b>Orders (' + s.ordersLeft + ' left):</b> select one of your tiles to move, claim, attack or fortify.';
@@ -1009,7 +1026,7 @@
       html = t.troops >= 2 ? 'Send <b>' + this.sendCount() + '</b> troop' + (this.sendCount() === 1 ? '' : 's') + ' to an adjacent tile. <span style="color:#ff9aa6">Red</span> tiles are attacks: the badge shows attack vs defense. Esc to cancel.' :
         'This tile has a single troop. <b>Fortify</b> it (F) for +1 defense, or pick another tile.';
     }
-    var spin = '<span class="spinner"></span>';
+    var spin = '<span class="hg-spinner"></span>';
     html = html.indexOf(spin) === 0 ? spin + '<span>' + html.slice(spin.length) + '</span>' : '<span>' + html + '</span>';
     if (this.$.hint._html !== html) { this.$.hint.innerHTML = html; this.$.hint._html = html; }
   };
@@ -1089,15 +1106,24 @@
       res + (tip ? '<div class="fc-tip">' + tip + '</div>' : '') + '</div>';
   };
 
+  // Log lines read as the acting side's own ("Captured B4."), with its color dot. The winning
+  // line names the winner, so a resignation can't read as the resigning side's victory.
+  App.prototype.logText = function (e) {
+    var m = /^Victory: (.*)$/.exec(e.text);
+    return m ? '<b>' + esc(this.name(e.player)) + ' wins:</b> ' + esc(m[1]) : esc(e.text);
+  };
+
   App.prototype.renderLog = function () {
     var s = this.state;
     var key = s.log.length + ':' + (s.log.length ? s.log[s.log.length - 1].text : '') + ':' + s.turn;
     if (this.logShown === key) return;
     this.logShown = key;
     var self = this, items = s.log.slice(-60).reverse();
-    this.$.log.innerHTML = items.map(function (e) {
-      return '<li class="p' + e.player + '"><span class="dot" title="' + esc(self.name(e.player)) + '"></span><span class="r">R' + e.round + '</span><span>' + esc(e.text) + '</span></li>';
-    }).join('') || '<li><span class="r"></span><span style="color:var(--muted)">The battle begins.</span></li>';
+    var html = items.map(function (e, i) {
+      return '<li class="p' + e.player + ' hg-p' + e.player + (i === 0 ? ' is-new' : '') + '"><span class="hg-dot" title="' + esc(self.name(e.player)) + '"></span><span class="hg-log-round">R' + e.round + '</span><span>' + self.logText(e) + '</span></li>';
+    }).join('') || '<li><span class="hg-log-round"></span><span class="hg-muted">The battle begins.</span></li>';
+    this.$.log.innerHTML = html;
+    this.$.logDrawerList.innerHTML = html;
   };
 
   // ------------------------------------------------------------------ effects
@@ -1332,12 +1358,12 @@
   // ------------------------------------------------------------------ toasts & modals
   App.prototype.toast = function (msg, kind, html) {
     var el = doc.createElement('div');
-    el.className = 'toast ' + (kind || '');
+    el.className = 'hg-toast toast' + ({ error: ' hg-toast--bad', good: ' hg-toast--good', gold: ' hg-toast--gold' }[kind] || '');
     if (html) el.innerHTML = msg; else el.textContent = msg;
     var box = this.$.toasts;
     box.appendChild(el);
     while (box.children.length > 3) box.removeChild(box.firstChild);
-    setTimeout(function () { el.classList.add('out'); }, 2300);
+    setTimeout(function () { el.classList.add('is-out'); }, 2300);
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2650);
   };
 
@@ -1347,11 +1373,11 @@
     this.modalLocked = !!opts.locked;
     this.modalOnClose = opts.onClose || null;
     var m = this.$.modal;
-    m.className = 'modal panel' + (opts.wide ? ' wide' : '');
+    m.className = 'hg-modal modal-' + kind + (opts.wide ? ' hg-modal--wide' : opts.narrow ? ' hg-modal--narrow' : '');
     m.setAttribute('aria-label', opts.label || kind);
     m.innerHTML = html;
     this.$.modalLayer.hidden = false;
-    var focus = m.querySelector('[data-autofocus]') || m.querySelector('.btn-primary') || m.querySelector('button');
+    var focus = m.querySelector('[data-autofocus]') || m.querySelector('.hg-btn--primary') || m.querySelector('button');
     if (focus && !this.instant) focus.focus();
     this.render && this.state && this.renderControls();
   };
@@ -1369,41 +1395,45 @@
 
   App.prototype.confirm = function (title, text, okLabel, danger, onOk) {
     this.pendingConfirm = onOk;
-    this.openModal('confirm', '<div class="modal-head"><h2>' + esc(title) + '</h2></div><div class="modal-body"><p style="margin:0">' + text + '</p></div>' +
-      '<div class="modal-foot"><button class="btn btn-ghost" data-act="close-modal">Cancel</button><button class="btn ' + (danger ? 'btn-danger' : 'btn-primary') + '" data-act="confirm-ok" data-autofocus>' + esc(okLabel) + '</button></div>');
+    this.openModal('confirm', '<div class="hg-modal-head"><h2>' + esc(title) + '</h2></div><div class="hg-modal-body"><p>' + text + '</p></div>' +
+      '<div class="hg-modal-foot"><button class="hg-btn hg-btn--ghost" data-act="close-modal">Cancel</button><button class="hg-btn ' + (danger ? 'hg-btn--danger' : 'hg-btn--primary') + '" data-act="confirm-ok" data-autofocus>' + esc(okLabel) + '</button></div>', { narrow: true });
   };
 
   App.prototype.openMenu = function () {
     var inGame = this.screen === 'game' && this.state;
     var over = inGame && this.state.phase === 'over';
-    var html = '<div class="modal-head"><h2>Paused</h2><button class="icon-btn" data-act="close-modal" aria-label="Close">' + icon('close') + '</button></div><div class="modal-body"><div class="menu-list">' +
-      '<button class="btn btn-primary btn-lg" data-act="close-modal" data-autofocus>' + icon('play') + 'Resume</button>' +
-      (over ? '<button class="btn btn-lg" data-act="results">' + icon('trophy') + 'Results</button>' : '') +
-      '<button class="btn" data-act="rules">' + icon('book') + 'How to Play</button>' +
-      '<button class="btn" data-act="settings">' + icon('gear') + 'Settings</button>' +
-      '<button class="btn" data-act="restart">' + icon('refresh') + 'Restart Battle</button>' +
-      (!over && this.config && this.config.mode !== 'cpu' && !this.config.tutorial ? '<button class="btn" data-act="resign">' + icon('flag') + 'Resign</button>' : '') +
-      '<button class="btn btn-ghost" data-act="to-title">' + icon('back') + 'Main Menu' + (over ? '' : ' <span style="color:var(--faint);font-weight:500">(progress is saved)</span>') + '</button>' +
+    // The in-game Menu, in the order every Hatch game uses.
+    var html = '<div class="hg-modal-head"><h2>Menu</h2><button class="hg-icon-btn" data-act="close-modal" aria-label="Close">' + HG.icon('close') + '</button></div><div class="hg-modal-body"><div class="hg-menu-list">' +
+      '<button class="hg-btn hg-btn--primary hg-btn--lg" data-act="close-modal" data-autofocus>' + HG.icon('play') + 'Resume</button>' +
+      (over ? '<button class="hg-btn hg-btn--lg" data-act="results">' + HG.icon('trophy') + 'Results</button>' : '') +
+      '<button class="hg-btn" data-act="rules">' + HG.icon('book') + 'How to play</button>' +
+      '<button class="hg-btn" data-act="log">' + HG.icon('log') + 'Battle log</button>' +
+      '<button class="hg-btn" data-act="settings">' + HG.icon('settings') + 'Settings</button>' +
+      '<button class="hg-btn" data-act="restart">' + HG.icon('refresh') + 'Restart battle</button>' +
+      (!over && this.config && this.config.mode !== 'cpu' && !this.config.tutorial ? '<button class="hg-btn" data-act="resign">' + HG.icon('flag') + 'Resign</button>' : '') +
+      '<button class="hg-btn hg-btn--ghost" data-act="to-title">' + HG.icon('exit') + 'Main menu' + (over ? '' : ' <span class="hg-menu-note">(your battle is saved)</span>') + '</button>' +
       '</div></div>';
-    this.openModal('menu', html);
+    this.openModal('menu', html, { narrow: true });
   };
 
   App.prototype.openSettings = function () {
-    var st = this.settings;
+    var st = this.settings, back = this.modalKind === 'menu' || (this.modalKind === 'settings' && this.settingsFromMenu);
+    this.settingsFromMenu = back;
     function sw(name, on, title, desc) {
-      return '<div class="set-row"><div class="t"><b>' + title + '</b><span>' + desc + '</span></div><label class="switch"><input type="checkbox" name="' + name + '"' + (on ? ' checked' : '') + ' aria-label="' + title + '"><span></span></label></div>';
+      return '<div class="hg-set-row"><div class="hg-set-text"><b>' + title + '</b><span>' + desc + '</span></div><label class="hg-switch"><input type="checkbox" name="' + name + '"' + (on ? ' checked' : '') + ' aria-label="' + title + '"><span></span></label></div>';
     }
-    var html = '<div class="modal-head"><h2>Settings</h2><button class="icon-btn" data-act="close-modal" aria-label="Close">' + icon('close') + '</button></div><div class="modal-body">' +
-      sw('sound', st.sound, 'Sound effects', 'Synthesized battle sounds.') +
-      '<div class="set-row"><div class="t"><b>Volume</b><span>Effects loudness.</span></div><input type="range" name="volume" min="0" max="1" step="0.05" value="' + st.volume + '" aria-label="Volume"></div>' +
-      '<div class="set-row"><div class="t"><b>Animation speed</b><span>How fast troops march and the computer plays.</span></div><div class="seg" style="min-width:250px">' +
-        ['off', 'fast', 'normal', 'slow'].map(function (k) { return '<button type="button" data-act="set-anim" data-val="' + k + '" class="' + (st.anim === k ? 'on' : '') + '">' + k.charAt(0).toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div></div>' +
+    // The shared settings first (sound, volume, speed), then Cornered's own, then the record.
+    var html = '<div class="hg-modal-head"><h2>Settings</h2><button class="hg-icon-btn" data-act="close-modal" aria-label="Close">' + HG.icon('close') + '</button></div><div class="hg-modal-body">' +
+      sw('sound', st.sound, 'Sound', 'Synthesized battle sounds. Key: M.') +
+      '<div class="hg-set-row"><div class="hg-set-text"><b>Volume</b><span>How loud the effects are.</span></div><input class="hg-range" type="range" name="volume" min="0" max="1" step="0.05" value="' + st.volume + '" aria-label="Volume"></div>' +
+      '<div class="hg-set-row"><div class="hg-set-text"><b>Animation speed</b><span>How fast troops march and the computer plays.</span></div><div class="hg-seg" role="radiogroup" aria-label="Animation speed">' +
+        ['off', 'fast', 'normal', 'slow'].map(function (k) { return '<button type="button" role="radio" aria-checked="' + (st.anim === k) + '" data-act="set-anim" data-val="' + k + '" class="' + (st.anim === k ? 'on' : '') + '">' + k.charAt(0).toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div></div>' +
       sw('forecast', st.forecast, 'Battle forecasts on tiles', 'Show "attack vs defense" badges on attack targets.') +
       sw('confirmEnd', st.confirmEnd, 'Confirm ending turn early', 'Ask before ending a turn with unused orders.') +
       sw('patterns', st.patterns, 'Color-blind patterns', 'Add dots to Azure tiles and stripes to Ember tiles.') +
       sw('coords', st.coords, 'Show coordinates', 'Label empty tiles with their grid reference.') +
-      '<div class="set-row"><div class="t"><b>Battle record</b><span>Clear your wins and losses against the computer.</span></div><button class="btn btn-ghost" data-act="reset-records">Reset</button></div>' +
-      '</div><div class="modal-foot"><button class="btn btn-primary" data-act="close-modal">Done</button></div>';
+      '<div class="hg-set-row"><div class="hg-set-text"><b>Battle record</b><span>Clear your wins and losses against the computer.</span></div><button class="hg-btn hg-btn--ghost" data-act="reset-records">Reset</button></div>' +
+      '</div><div class="hg-modal-foot"><button class="hg-btn hg-btn--primary" data-act="' + (back ? 'menu' : 'close-modal') + '">Done</button></div>';
     this.openModal('settings', html);
   };
 
@@ -1425,8 +1455,32 @@
     this.root.classList.toggle('no-forecast', !st.forecast);
     this.root.classList.toggle('patterns', !!st.patterns);
     this.root.classList.toggle('show-coords', !!st.coords);
-    this.$.soundBtn.innerHTML = icon(st.sound ? 'sound' : 'mute');
+    this.$.soundBtn.innerHTML = HG.icon(st.sound ? 'sound-on' : 'sound-off');
+    this.$.soundBtn.setAttribute('aria-pressed', String(!!st.sound));
     if (this.state && this.tileEls && this.screen === 'game') this.render();
+  };
+
+  /** The log drawer. On a wide screen the log is already in the right-hand column. */
+  // From 1100px wide the battle log has its own column, so the drawer isn't needed there:
+  // the Log button is hidden, and L or the Menu's Battle log bring that column's log to notice.
+  App.prototype.isWide = function () { return root.innerWidth >= 1100; };
+
+  App.prototype.toggleLog = function (open) {
+    var want = open == null ? !this.logOpen : !!open;
+    if (want && this.isWide()) {
+      this.logOpen = false;
+      this.$.logDrawer.classList.remove('is-open');
+      var panel = this.$.log.parentNode;
+      panel.classList.remove('cn-flash');
+      void panel.offsetWidth;
+      panel.classList.add('cn-flash');
+      clearTimeout(this.flashTimer);
+      this.flashTimer = setTimeout(function () { panel.classList.remove('cn-flash'); }, 1200);
+      return;
+    }
+    this.logOpen = want;
+    this.$.logDrawer.classList.toggle('is-open', this.logOpen);
+    this.$.logBtn.setAttribute('aria-expanded', String(this.logOpen));
   };
 
   App.prototype.toggleSound = function () {
@@ -1441,9 +1495,9 @@
   var RULE_PAGES = [
     { t: 'Overview', h: function () {
       return '<h3>Welcome to Cornered!</h3>' +
-        '<p><button class="btn" data-act="tutorial">' + icon('learn') + 'Prefer learning by doing? Play the Tutorial</button></p>' +
+        '<p><button class="hg-btn" data-act="tutorial">' + icon('learn') + 'Prefer learning by doing? Play the Tutorial</button></p>' +
         '<p>Two armies, <b class="c0">Azure</b> and <b class="c1">Ember</b>, start in their <b>Keeps</b> near opposite corners of a 9×9 battlefield. Expand, cut off your rival’s supply lines, seize Villages and the Crown, and back them into their corner.</p>' +
-        '<div class="example">' + miniBoard(['a3K . v', '. . .', 'v . C']) + '<div class="cap"><b>There are no dice.</b> Every battle is decided by simple arithmetic, and the game shows you the outcome before you commit. Victory comes from planning, not luck.</div></div>' +
+        '<div class="hg-example">' + miniBoard(['a3K . v', '. . .', 'v . C']) + '<div class="hg-example-cap"><b>There are no dice.</b> Every battle is decided by simple arithmetic, and the game shows you the outcome before you commit. Victory comes from planning, not luck.</div></div>' +
         '<p><b>Two ways to win:</b></p><ul>' +
         '<li><b>Storm the enemy Keep.</b> Capture it and the game ends at once.</li>' +
         '<li><b>Earn Glory.</b> The first commander to reach the Glory target (20 in a standard game) wins.</li></ul>' +
@@ -1453,30 +1507,30 @@
       return '<h3>Your turn, step by step</h3>' +
         '<p><b>1 · Upkeep (automatic).</b> Your fortifications from last turn expire, tiles cut off from your Keep lose a troop, and you score Glory for each supplied Village (+1) and the Crown (+2).</p>' +
         '<p><b>2 · Muster.</b> Receive reinforcements and place them one at a time on your supplied tiles (no more than <b>5</b> troops on any tile).</p>' +
-        '<div class="formula">Reinforcements = 2 + 1 per 3 supplied tiles + 1 per Village + 1 for the Crown</div>' +
-        '<div class="example">' + miniBoard(['a3K+ a2+ a5', '. a1+ .']) + '<div class="cap">Glowing tiles can take reinforcements. Click to add one; <b>Shift-click</b> to fill a tile. Not sure? <b>Auto-place</b> lets your advisor decide.</div></div>' +
+        '<div class="hg-formula">Reinforcements = 2 + 1 per 3 supplied tiles + 1 per Village + 1 for the Crown</div>' +
+        '<div class="hg-example">' + miniBoard(['a3K+ a2+ a5', '. a1+ .']) + '<div class="hg-example-cap">Glowing tiles can take reinforcements. Click to add one; <b>Shift-click</b> to fill a tile. Not sure? <b>Auto-place</b> lets your advisor decide.</div></div>' +
         '<p><b>3 · Orders.</b> Issue up to <b>3 orders</b>: move, claim, attack or fortify. Then end your turn.</p>' +
         '<p style="color:var(--muted)">To balance the opening, the player who moves first has only 2 orders on their very first turn, and the second player gets +1 reinforcement on theirs.</p>';
     } },
     { t: 'Orders', h: function () {
-      return '<h3>Orders</h3><p>Select one of your tiles with at least 2 troops, then click an adjacent tile (up, down, left or right). At least 1 troop always stays behind. Use <b>−/+</b> (or <kbd>[</kbd> <kbd>]</kbd>) to choose how many to send; by default it’s all but one.</p>' +
-        '<div class="example">' + miniBoard(['. ~ .', '~ a4@ ~', '. a2 .']) + '<div class="cap"><b>Move or Claim.</b> March into an empty tile to claim it, or into your own tile to combine forces (up to 5).</div></div>' +
-        '<div class="example">' + miniBoard(['a4@ b2>']) + '<div class="cap"><b>Attack.</b> March into an enemy tile to fight for it. The badge on the target shows <b>attack vs defense</b>, green if you will win.</div></div>' +
-        '<div class="example">' + miniBoard(['a3* b5']) + '<div class="cap"><b>Fortify.</b> Spend an order to give any of your tiles <b class="gold">+1 defense</b> until the start of your next turn.</div></div>' +
+      return '<h3>Orders</h3><p>Select one of your tiles with at least 2 troops, then click an adjacent tile (up, down, left or right). At least 1 troop always stays behind. Use <b>−/+</b> (or <kbd class="hg-kbd">[</kbd> <kbd class="hg-kbd">]</kbd>) to choose how many to send; by default it’s all but one.</p>' +
+        '<div class="hg-example">' + miniBoard(['. ~ .', '~ a4@ ~', '. a2 .']) + '<div class="hg-example-cap"><b>Move or Claim.</b> March into an empty tile to claim it, or into your own tile to combine forces (up to 5).</div></div>' +
+        '<div class="hg-example">' + miniBoard(['a4@ b2>']) + '<div class="hg-example-cap"><b>Attack.</b> March into an enemy tile to fight for it. The badge on the target shows <b>attack vs defense</b>, green if you will win.</div></div>' +
+        '<div class="hg-example">' + miniBoard(['a3* b5']) + '<div class="hg-example-cap"><b>Fortify.</b> Spend an order to give any of your tiles <b class="gold">+1 defense</b> until the start of your next turn.</div></div>' +
         '<p><b>' + icon('bolt') + ' Momentum:</b> the first time you capture an <i>enemy</i> tile each turn, you get that order back.</p>';
     } },
     { t: 'Combat', h: function () {
       return '<h3>Combat — no dice</h3>' +
-        '<div class="formula">Attack  = troops sent + support<br>Defense = troops + terrain (Hill +1, Keep +2) + fortified (+1)</div>' +
+        '<div class="hg-formula">Attack  = troops sent + support<br>Defense = troops + terrain (Hill +1, Keep +2) + fortified (+1)</div>' +
         '<p><b>Support:</b> each of your <i>other</i> tiles touching the target adds <b>half its troops</b> (rounded down). Surround a tile before you strike it!</p>' +
         '<p>If <b>Attack is greater than Defense</b>, you win; ties go to the defender. The loser’s troops are wiped out, and the winner loses <b>half as many troops as the loser had</b> (rounded down), always keeping at least 1. A winning attacker moves in and earns <b class="gold">+1 Glory</b>.</p>' +
-        '<div class="example">' + miniBoard(['. a4s .', 'a5@ b3h> .', '. a1 .']) + '<div class="cap">Azure sends 4 from the left. The 4-stack above adds <b>2 support</b>; the lone troop below adds nothing.<br><b>Attack 4 + 2 = 6</b> vs <b>Defense 3 + 1 (hill) = 4</b>: captured! Azure loses 1 (half of 3) and moves in with 3.</div></div>' +
+        '<div class="hg-example">' + miniBoard(['. a4s .', 'a5@ b3h> .', '. a1 .']) + '<div class="hg-example-cap">Azure sends 4 from the left. The 4-stack above adds <b>2 support</b>; the lone troop below adds nothing.<br><b>Attack 4 + 2 = 6</b> vs <b>Defense 3 + 1 (hill) = 4</b>: captured! Azure loses 1 (half of 3) and moves in with 3.</div></div>' +
         '<p>A failed attack isn’t wasted: the defenders still lose half as many troops as you sent. Use it to soften a fortress before the decisive blow.</p>';
     } },
     { t: 'Supply', h: function () {
       return '<h3>Supply lines</h3><p>A tile is <b>supplied</b> if it connects to your Keep through a chain of your own tiles (no diagonals). Only supplied tiles:</p>' +
         '<ul><li>count towards reinforcements, Villages and the Crown,</li><li>score Glory,</li><li>can receive new troops during Muster.</li></ul>' +
-        '<div class="example">' + miniBoard(['a4K a3 b3 a3! a2v!']) + '<div class="cap">Ember’s tile splits the Azure line. The two tiles on the right are <b>cut off</b>: the Village yields nothing, and each loses <b>1 troop</b> at the start of every Azure turn until supply is restored. A cut-off tile with 1 troop is abandoned.</div></div>' +
+        '<div class="hg-example">' + miniBoard(['a4K a3 b3 a3! a2v!']) + '<div class="hg-example-cap">Ember’s tile splits the Azure line. The two tiles on the right are <b>cut off</b>: the Village yields nothing, and each loses <b>1 troop</b> at the start of every Azure turn until supply is restored. A cut-off tile with 1 troop is abandoned.</div></div>' +
         '<p><b>Tip:</b> cutting an enemy line is often worth more than taking a tile. A cornered army starves.</p>';
     } },
     { t: 'Terrain & Glory', h: function () {
@@ -1494,21 +1548,22 @@
         '<p style="margin-top:14px"><b class="gold">' + icon('star') + ' Glory</b> is scored at the start of your turn from supplied Villages and the Crown, plus <b>+1</b> for every enemy tile you capture. Both glory bars show a striped preview of what each side will score next turn.</p>';
     } },
     { t: 'Controls', h: function () {
-      return '<h3>Controls</h3><div class="keys">' +
+      return '<h3>Controls</h3><div class="hg-keys">' +
         '<span>Click</span><span>Place a reinforcement · select a tile · move / attack</span>' +
         '<span>Shift + click</span><span>Fill a tile with reinforcements</span>' +
-        '<span>Right-click / <kbd>Esc</kbd></span><span>Cancel selection · open the menu</span>' +
-        '<kbd>[</kbd><span>Send fewer troops (or <kbd>−</kbd>)</span>' +
-        '<kbd>]</kbd><span>Send more troops (or <kbd>+</kbd>)</span>' +
-        '<kbd>F</kbd><span>Fortify the selected tile</span>' +
-        '<kbd>A</kbd><span>Auto-place reinforcements</span>' +
-        '<kbd>D</kbd><span>Done placing (skip remaining reinforcements)</span>' +
-        '<kbd>Z</kbd><span>Undo (any action this turn; combat has no luck, so nothing is hidden)</span>' +
-        '<kbd>E</kbd><span>End turn</span>' +
-        '<kbd>M</kbd><span>Toggle sound</span>' +
-        '<kbd>H</kbd><span>How to play</span>' +
-        '<span>Arrow keys</span><span>Move around the board; <kbd>Enter</kbd> acts on a tile</span>' +
-        '</div><p style="margin-top:14px;color:var(--muted)">Your battle is saved automatically. Close the page and pick it up later with <b>Continue Battle</b>.</p>';
+        '<span>Right-click / <kbd class="hg-kbd">Esc</kbd></span><span>Cancel selection, close the log, or open the menu</span>' +
+        '<kbd class="hg-kbd">[</kbd><span>Send fewer troops (or <kbd class="hg-kbd">−</kbd>)</span>' +
+        '<kbd class="hg-kbd">]</kbd><span>Send more troops (or <kbd class="hg-kbd">+</kbd>)</span>' +
+        '<kbd class="hg-kbd">F</kbd><span>Fortify the selected tile</span>' +
+        '<kbd class="hg-kbd">A</kbd><span>Auto-place reinforcements</span>' +
+        '<kbd class="hg-kbd">D</kbd><span>Done placing (skip remaining reinforcements)</span>' +
+        '<kbd class="hg-kbd">Z</kbd><span>Undo (any action this turn; combat has no luck, so nothing is hidden)</span>' +
+        '<kbd class="hg-kbd">E</kbd><span>End turn</span>' +
+        '<kbd class="hg-kbd">L</kbd><span>Battle log (on a narrow screen)</span>' +
+        '<kbd class="hg-kbd">M</kbd><span>Sound on or off</span>' +
+        '<kbd class="hg-kbd">?</kbd><span>How to play</span>' +
+        '<span>Arrow keys</span><span>Move around the board; <kbd class="hg-kbd">Enter</kbd> acts on a tile</span>' +
+        '</div><p style="margin-top:14px;color:var(--muted)">Your battle is saved automatically. Close the page and pick it up later with <b>Continue</b> on the title screen.</p>';
     } },
     { t: 'Strategy', h: function () {
       return '<h3>Field notes</h3><ul>' +
@@ -1525,11 +1580,11 @@
   App.prototype.openRules = function (page) {
     if (page != null) this.rulesPage = page;
     var p = this.rulesPage;
-    var nav = RULE_PAGES.map(function (r, i) { return '<button type="button" data-act="rules-page" data-val="' + i + '" class="' + (i === p ? 'on' : '') + '"><span class="n">' + (i + 1) + '</span>' + r.t + '</button>'; }).join('');
-    var html = '<div class="modal-head"><h2>' + icon('book') + ' How to Play</h2><button class="icon-btn" data-act="close-modal" aria-label="Close">' + icon('close') + '</button></div>' +
-      '<div class="modal-body" style="padding:0"><div class="rules"><nav class="rules-nav">' + nav + '</nav><div class="rules-page">' + RULE_PAGES[p].h() + '</div></div></div>' +
-      '<div class="modal-foot"><button class="btn btn-ghost" data-act="rules-page" data-val="' + (p - 1) + '"' + (p === 0 ? ' disabled' : '') + '>Back</button><span class="spacer"></span>' +
-      (p < RULE_PAGES.length - 1 ? '<button class="btn btn-primary" data-act="rules-page" data-val="' + (p + 1) + '">Next</button>' : '<button class="btn btn-primary" data-act="close-modal">Got it!</button>') + '</div>';
+    var nav = RULE_PAGES.map(function (r, i) { return '<button type="button" data-act="rules-page" data-val="' + i + '" class="' + (i === p ? 'on' : '') + '"' + (i === p ? ' aria-current="page"' : '') + '><span class="hg-rules-num">' + (i + 1) + '</span>' + r.t + '</button>'; }).join('');
+    var html = '<div class="hg-modal-head"><h2>How to play</h2><button class="hg-icon-btn" data-act="close-modal" aria-label="Close">' + HG.icon('close') + '</button></div>' +
+      '<div class="hg-modal-body" style="padding:0"><div class="hg-rules"><nav class="hg-rules-nav">' + nav + '</nav><div class="hg-rules-page hg-prose">' + RULE_PAGES[p].h() + '</div></div></div>' +
+      '<div class="hg-modal-foot"><button class="hg-btn hg-btn--ghost" data-act="rules-page" data-val="' + (p - 1) + '"' + (p === 0 ? ' disabled' : '') + '>Back</button><span class="hg-spacer"></span>' +
+      (p < RULE_PAGES.length - 1 ? '<button class="hg-btn hg-btn--primary" data-act="rules-page" data-val="' + (p + 1) + '">Next</button>' : '<button class="hg-btn hg-btn--primary" data-act="close-modal">Got it!</button>') + '</div>';
     this.openModal('rules', html, { wide: true, label: 'How to play' });
   };
 
@@ -1543,8 +1598,8 @@
     if (act !== 'setup' && act !== 'rules-page' && act !== 'send-inc' && act !== 'send-dec') Sound.play('click');
     if (act.indexOf('tut-') === 0) { if (this.tutorialAct) this.tutorialAct(act); return; }
     switch (act) {
-      case 'new-ai': this.setup.mode = 'ai'; this.showScreen('setup'); break;
-      case 'new-local': this.setup.mode = 'local'; this.showScreen('setup'); break;
+      case 'new-game': this.showScreen('setup'); break;
+      case 'log': this.closeModal(true); this.toggleLog(); break;
       case 'continue': this.continueGame(); break;
       case 'to-title': this.quitToTitle(); break;
       case 'setup': Sound.play('select'); this.setupChange(btn.getAttribute('data-key'), val); break;
@@ -1595,6 +1650,7 @@
       return;
     }
     if (k === 'm' || k === 'M') { this.toggleSound(); return; }
+    // ? is How to play in every Hatch game; H still works here, as it always has.
     if (k === 'h' || k === 'H' || k === '?') { this.openRules(); return; }
     if (this.screen !== 'game' || !this.state) {
       if (k === 'Escape' && this.screen === 'setup') this.quitToTitle();
@@ -1606,8 +1662,11 @@
     }
     switch (k) {
       case 'Escape':
-        if (this.selected != null) this.deselect(); else this.openMenu();
+        // Close the log (where it covers the board), then clear the selection, then open the menu.
+        if (this.logOpen && !this.isWide()) this.toggleLog(false);
+        else if (this.selected != null) this.deselect(); else this.openMenu();
         break;
+      case 'l': case 'L': this.toggleLog(); break;
       case 'e': case 'E': this.endTurn(); break;
       case 'z': case 'Z': case 'Backspace': this.undo(); break;
       case 'f': case 'F': this.fortifySelected(); break;

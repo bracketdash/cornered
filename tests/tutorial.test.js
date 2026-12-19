@@ -27,12 +27,14 @@
   function key(k) { document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); }
   function q(app, sel) { return app.root.querySelector(sel); }
   function btn(app, act) { return q(app, '[data-act="' + act + '"]'); }
+  // The title screen's New game opens setup; then pick the mode there.
+  function newGame(app, mode) { click(btn(app, 'new-game')); click(q(app, '[data-key="mode"][data-val="' + mode + '"]')); }
   function coachBtn(app, act) { return q(app, '.coach [data-act="' + act + '"]'); }
   function tile(app, name) { return app.tileEls[Tu.T(name)]; }
   function T(app, name) { return app.state.tiles[Tu.T(name)]; }
   function step(app) { return app.tut ? Tu.STEPS[app.tut.step].id : null; }
   function activeScreen(app) { var s = q(app, '.screen.active'); return s && s.getAttribute('data-screen'); }
-  function toasts(app) { return q(app, '.toasts').textContent; }
+  function toasts(app) { return q(app, '.hg-toasts').textContent; }
   function next(app) { click(coachBtn(app, 'tut-next')); }
   function move(app, from, to) { click(tile(app, from)); click(tile(app, to)); }
   // the first of the player's tiles that has somewhere to go
@@ -93,7 +95,7 @@
       var app = mount();
       click(btn(app, 'rules'));
       expect(app.modalKind).toBe('rules');
-      click(q(app, '.modal [data-act="tutorial"]'));
+      click(q(app, '.hg-modal [data-act="tutorial"]'));
       expect(app.modalKind).toBe(null);
       expect(step(app)).toBe('welcome');
       cleanup();
@@ -303,9 +305,9 @@
     it('restarting from the game menu also restarts the tutorial, and Resign is hidden', function () {
       var app = playThrough(begin(mount()), 'claim');
       click(btn(app, 'menu'));
-      expect(q(app, '.modal [data-act="resign"]')).toBe(null);
-      click(q(app, '.modal [data-act="restart"]'));
-      click(q(app, '.modal [data-act="confirm-ok"]') || q(app, '.modal .btn-danger'));
+      expect(q(app, '.hg-modal [data-act="resign"]')).toBe(null);
+      click(q(app, '.hg-modal [data-act="restart"]'));
+      click(q(app, '.hg-modal [data-act="confirm-ok"]') || q(app, '.hg-modal .hg-btn--danger'));
       expect(app.config.tutorial).toBe(true);
       expect(step(app)).toBe('welcome');
       expect(app.state.map.name).toBe('Tutorial');
@@ -324,7 +326,7 @@
     it('a normal battle after the tutorial has no coach and no restrictions', function () {
       var app = playThrough(begin(mount()), 'claim');
       click(coachBtn(app, 'tut-menu'));
-      click(btn(app, 'new-local'));
+      newGame(app, 'local');
       click(btn(app, 'start'));
       expect(app.config.tutorial).toBeFalsy();
       expect(q(app, '.coach').hidden).toBe(true);
@@ -336,7 +338,7 @@
   describe('Tutorial: saves and records', function () {
     it('the tutorial never replaces a saved battle', function () {
       var storage = UI.memoryStorage(), app = mount(storage);
-      click(btn(app, 'new-local'));
+      newGame(app, 'local');
       click(btn(app, 'start'));
       var saved = storage.getItem(UI.KEYS.save);
       expect(saved).toBeTruthy();

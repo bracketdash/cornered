@@ -74,7 +74,7 @@
   }
   function c0(t) { return '<b class="c0">' + t + '</b>'; }
   function c1(t) { return '<b class="c1">' + t + '</b>'; }
-  function key(k) { return '<kbd>' + k + '</kbd>'; }
+  function key(k) { return '<kbd class="hg-kbd">' + k + '</kbd>'; }
 
   // ------------------------------------------------------------------ the script
   // kind: info (Next button) · action (do what it says, or Skip) · wait (watch) · finish
@@ -187,9 +187,9 @@
       id: 'end', kind: 'action', title: 'End your turn', buttons: ['endBtn'],
       body: function () {
         return '<p>Nicely done: a Village claimed, a raid crushed and your front line fortified.</p>' +
-          '<p>Press <b>End Turn</b> ' + key('E') + ' and watch how Ember responds.</p>';
+          '<p>Press <b>End turn</b> ' + key('E') + ' and watch how Ember responds.</p>';
       },
-      nope: 'Press End Turn.',
+      nope: 'Press End turn.',
       allow: function (k) { return k === 'end'; },
       done: function (app) { return app.state.current !== 0 || app.state.turn > 1; },
       auto: function (app) { if (app.state.current === 0) tryAct(app, { type: 'end' }); }
@@ -222,7 +222,7 @@
       id: 'undo', kind: 'action', title: 'Undo',
       buttons: function (app) { return app.tut.moved ? ['undoBtn'] : []; },
       body: function (app) {
-        if (app.tut.moved) return '<p>Changed your mind? Press <b>Undo</b> ' + key('Z') + ' to take it back.</p><p>You can undo anything you did this turn, right up until you end it.</p>';
+        if (app.tut.moved) return '<p>Changed your mind? Press <b>Undo</b>, the curved arrow at the top right, or ' + key('Z') + ' to take it back.</p><p>You can undo anything you did this turn, right up until you end it.</p>';
         return '<p>Make <b>any move</b> you like with one of your orders.</p><p>Don’t worry, you’ll get to take it back.</p>';
       },
       nope: function (app) { return app.tut.moved ? 'Press Undo to take your move back.' : 'Make a move with one of your tiles.'; },
@@ -241,7 +241,7 @@
       id: 'finish', kind: 'finish', title: 'Tutorial complete!',
       body: function () {
         return '<p>You know everything you need. Play on to finish this battle against the Recruit, or return to the main menu to start a real one.</p>' +
-          '<p>The full rules are always under <b>How to Play</b> ' + key('H') + '.</p>';
+          '<p>The full rules are always under <b>How to play</b> ' + key('?') + '.</p>';
       }
     }
   ];
@@ -326,7 +326,7 @@
       var grid = this.root.querySelector('.game-grid');
       if (!grid) return;
       el = this.coachEl = document.createElement('aside');
-      el.className = 'coach panel';
+      el.className = 'coach hg-panel';
       el.setAttribute('aria-live', 'polite');
       el.setAttribute('aria-label', 'Tutorial coach');
       grid.appendChild(el);
@@ -336,15 +336,15 @@
     this.root.classList.toggle('tutorial-on', on);
     if (!on) return;
     var st = stepOf(this), n = this.tut.step, total = STEPS.length;
-    var btns = '<button class="btn btn-ghost btn-sm" data-act="tut-menu">Main menu</button>' +
-      '<button class="btn btn-ghost btn-sm" data-act="tut-restart">Restart</button><span class="grow"></span>';
-    if (st.kind === 'info') btns += '<button class="btn btn-primary btn-sm" data-act="tut-next">Next</button>';
-    else if (st.kind === 'action') btns += '<button class="btn btn-sm" data-act="tut-skip" title="The coach does this step for you">Skip step</button>';
-    else if (st.kind === 'finish') btns += '<button class="btn btn-primary btn-sm" data-act="tut-playon">Play on</button>';
+    var btns = '<button class="hg-btn hg-btn--ghost hg-btn--sm" data-act="tut-menu">Main menu</button>' +
+      '<button class="hg-btn hg-btn--ghost hg-btn--sm" data-act="tut-restart">Restart</button><span class="grow"></span>';
+    if (st.kind === 'info') btns += '<button class="hg-btn hg-btn--primary hg-btn--sm" data-act="tut-next">Next</button>';
+    else if (st.kind === 'action') btns += '<button class="hg-btn hg-btn--sm" data-act="tut-skip" title="The coach does this step for you">Skip step</button>';
+    else if (st.kind === 'finish') btns += '<button class="hg-btn hg-btn--primary hg-btn--sm" data-act="tut-playon">Play on</button>';
     var html = '<div class="coach-top"><span class="coach-tag">Tutorial</span><span class="coach-count">Step ' + (n + 1) + ' of ' + total + '</span></div>' +
       '<div class="coach-bar"><i style="width:' + Math.round((n + 1) / total * 100) + '%"></i></div>' +
       '<h3>' + st.title + '</h3><div class="coach-body">' + st.body(this) + '</div>' +
-      (st.kind === 'wait' ? '<div class="coach-wait"><span class="spinner"></span>Waiting for Ember…</div>' : '') +
+      (st.kind === 'wait' ? '<div class="coach-wait"><span class="hg-spinner"></span>Waiting for Ember…</div>' : '') +
       '<div class="coach-btns">' + btns + '</div>';
     if (el._html !== html) {
       el.innerHTML = html;

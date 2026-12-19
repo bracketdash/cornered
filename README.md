@@ -33,7 +33,7 @@ If Attack is greater than Defense, the attacker wins; ties go to the defender. T
 
 To balance the opening, the first player has only 2 orders on turn 1, and the second player gets +1 reinforcement on their first turn.
 
-The in-game **How to Play** screen covers all of this with examples. New players can start with the **Tutorial**: a short guided battle where a coach explains each idea and walks you through your first turns. You can skip any step, restart, or return to the main menu at any time.
+The in-game **How to play** window covers all of this with examples. New players can start with the **Tutorial**: a short guided battle where a coach explains each idea and walks you through your first turns. You can skip any step, restart, or return to the main menu at any time.
 
 ## Features
 
@@ -41,17 +41,19 @@ The in-game **How to Play** screen covers all of this with examples. New players
 - Vs Computer (Recruit, Captain and Warlord difficulty), local two-player hot-seat, or AI vs AI to spectate (opening the menu pauses play)
 - Four hand-made maps plus seeded, symmetric random maps
 - Exact battle forecasts on hover, with support highlighting
-- Undo within a turn, and auto-save with Continue
+- Undo within a turn, and auto-save with Continue on the title screen
 - Animated battles, synthesized sound effects (Web Audio), confetti
 - End-of-game statistics with territory, troop and Glory charts
 - Keyboard controls, screen-reader labels, color-blind patterns, reduced-motion support
-- Responsive layout for desktop, tablet and phone
+- Built on the shared [Hatch Games design system](https://github.com/bracketdash/hatch-games-design): the same title screen, setup, top bar, menu, settings and windows as Michael's other games
+- Desktop first, and works on a phone
 
 ## Project layout
 
 ```
 index.html          the game (open this)
-css/style.css       all styling
+hg/                 the Hatch Games design system (copied in; don't edit here)
+css/style.css       the battlefield's own styling, on top of hg/hatch-games.css
 js/engine.js        rules engine: pure logic, no DOM
 js/ai.js            computer opponent (heuristic evaluation + beam search)
 js/audio.js         synthesized sound effects
@@ -63,7 +65,7 @@ tests/run-node.js   optional: engine + AI tests from the command line
 
 ## Tests
 
-Open `tests/index.html` in a browser to run all **181** tests: the rules engine, the AI, the interface and the tutorial. The interface tests mount the real app and drive it with clicks and key presses.
+Open `tests/index.html` in a browser to run all **189** tests: the rules engine, the AI, the interface and the tutorial. The interface tests mount the real app and drive it with clicks and key presses.
 
 If you have Node installed, you can also run the engine and AI tests from a terminal:
 

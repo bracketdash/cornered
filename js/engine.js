@@ -475,7 +475,7 @@
       keep: 'captured the enemy Keep',
       glory: 'reached ' + state.gloryTarget + ' Glory',
       score: 'led on Glory when time ran out',
-      resign: 'won by resignation'
+      resign: 'the other side resigned'
     }[reason] || reason;
     log(state, player === -1 ? 'The battle ends in a draw.' : 'Victory: ' + why + '!', player === -1 ? state.current : player);
   }
