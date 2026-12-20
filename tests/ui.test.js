@@ -65,7 +65,7 @@
       var app = mount();
       expect(activeScreen(app)).toBe('title');
       expect(btn(app, 'continue').hidden).toBe(true);
-      expect(q(app, '[data-ref="records"]').textContent).toMatch(/No battles/);
+      expect(q(app, '.hg-records, [data-ref="records"]')).toBe(null);
       expect(qa(app, '.title-board .tile').length).toBe(81);
       cleanup();
     });
@@ -539,7 +539,7 @@
       app.render();
     }
 
-    it('capturing the enemy Keep shows the victory screen and records the win', function () {
+    it('capturing the enemy Keep shows the victory screen', function () {
       var storage = UI.memoryStorage();
       var app = startGame(mount({}, storage), { mode: 'ai', level: 'easy', side: 0, first: 0 });
       nearWin(app);
@@ -550,7 +550,6 @@
       expect(q(app, '.go-hero').textContent).toMatch(/stormed the enemy Keep/);
       expect(q(app, '.go-stats')).toBeTruthy();
       expect(q(app, '.hg-modal svg.chart')).toBeTruthy();
-      expect(JSON.parse(storage.getItem(UI.KEYS.records)).easy.w).toBe(1);
       expect(storage.getItem(UI.KEYS.save)).toBe(null);
       cleanup();
     });
@@ -606,7 +605,6 @@
       click(btn(app, 'confirm-ok'));
       expect(app.state.winner).toBe(1);
       expect(q(app, '.go-hero').textContent).toMatch(/Defeat/);
-      expect(JSON.parse(storage.getItem(UI.KEYS.records)).hard.l).toBe(1);
       cleanup();
     });
 
@@ -621,13 +619,14 @@
       cleanup();
     });
 
-    it('the title screen shows the battle record', function () {
+    it('keeps no battle record', function () {
       var storage = UI.memoryStorage();
       var app = startGame(mount({}, storage), { mode: 'ai', level: 'normal', side: 0, first: 0 });
       nearWin(app);
       click(tile(app, 'H7')); click(tile(app, 'H8'));
       click(q(app, '.hg-modal [data-act="to-title"]'));
-      expect(q(app, '[data-ref="records"]').textContent).toMatch(/Captain 1–0/);
+      expect(q(app, '.hg-records')).toBe(null);
+      expect(storage.getItem('cornered.records.v1')).toBe(null);
       cleanup();
     });
   });
@@ -684,12 +683,39 @@
       pat.checked = true;
       pat.dispatchEvent(new Event('change', { bubbles: true }));
       expect(app.root.classList.contains('patterns')).toBe(true);
-      click(q(app, '.hg-modal [data-act="set-anim"][data-val="fast"]'));
-      expect(app.settings.anim).toBe('fast');
+      expect(q(app, '.hg-modal [data-act="set-anim"]')).toBe(null);
+      expect(/speed|record/i.test(q(app, '.hg-modal').textContent)).toBe(false);
       var saved = JSON.parse(storage.getItem(UI.KEYS.settings));
       expect(saved.forecast).toBe(false);
       expect(saved.patterns).toBe(true);
-      expect(saved.anim).toBe('fast');
+      cleanup();
+    });
+
+    it('the top bar Speed button steps through Normal, Fast and Instant, and persists', function () {
+      var storage = UI.memoryStorage();
+      var app = startGame(mount({}, storage));
+      var sp = btn(app, 'speed');
+      expect(app.settings.speed).toBe(0);
+      expect(sp.getAttribute('aria-label')).toBe('Speed: Normal');
+      expect(q(app, '[data-act="speed"] use').getAttribute('href')).toBe('#hg-i-speed-normal');
+      click(sp);
+      expect(app.settings.speed).toBe(1);
+      expect(sp.getAttribute('aria-label')).toBe('Speed: Fast');
+      expect(JSON.parse(storage.getItem(UI.KEYS.settings)).speed).toBe(1);
+      click(sp);
+      expect(sp.getAttribute('aria-label')).toBe('Speed: Instant');
+      expect(app.root.classList.contains('no-anim')).toBe(true);
+      click(sp);
+      expect(app.settings.speed).toBe(0);
+      cleanup();
+    });
+
+    it('an old Animation speed setting carries over to Speed', function () {
+      var storage = UI.memoryStorage();
+      storage.setItem(UI.KEYS.settings, JSON.stringify({ anim: 'off' }));
+      var app = mount({}, storage);
+      expect(app.settings.speed).toBe(2);
+      expect(app.settings.anim).toBe(undefined);
       cleanup();
     });
 
@@ -752,12 +778,11 @@
       cleanup();
     });
 
-    it('a spectated battle plays itself to the end without touching the record', function () {
+    it('a spectated battle plays itself to the end', function () {
       var storage = UI.memoryStorage();
       var app = startGame(mount({}, storage), { mode: 'cpu', cpu0: 'hard', cpu1: 'easy', length: 'quick' });
       return waitFor(function () { return app.state.phase === 'over' && app.modalKind === 'gameover'; }).then(function () {
         expect(q(app, '.go-hero').textContent).toMatch(/wins!|Stalemate/);
-        expect(storage.getItem(UI.KEYS.records)).toBe(null);
         expect(app.state.turn).toBeGreaterThan(4);
         cleanup();
       }, function (e) { cleanup(); throw e; });
@@ -814,7 +839,7 @@
   describe('UI: the Hatch Games design system', function () {
     it('loads the shared files and gives buttons their icons', function () {
       var app = mount();
-      expect(root.HG && root.HG.version).toBe('1.0.0');
+      expect(root.HG && root.HG.version).toBe('1.1.0');
       expect(document.getElementById('hg-sprite')).toBeTruthy();
       expect(q(app, '[data-act="new-game"] use').getAttribute('href')).toBe('#hg-i-plus');
       cleanup();
@@ -828,12 +853,12 @@
       cleanup();
     });
 
-    it('the top bar has Menu and the name at left, then Undo, a line, and Sound, Log, How to play and Settings at right', function () {
+    it('the top bar has Menu and the name at left, then Undo, a line, and Speed, Sound, Log, How to play and Settings at right', function () {
       var app = startGame(mount(), {});
       expect(qa(app, '.hg-topbar-start > *').map(function (el) { return el.getAttribute('data-act') || el.className; }))
         .toEqual(['menu', 'hg-brand brand']);
       expect(qa(app, '.hg-topbar-end > *').map(function (el) { return el.getAttribute('data-act') || el.className; }))
-        .toEqual(['undo', 'hg-topbar-sep', 'toggle-sound', 'log', 'rules', 'settings']);
+        .toEqual(['undo', 'hg-topbar-sep', 'speed', 'toggle-sound', 'log', 'rules', 'settings']);
       expect(q(app, '.hg-actionbar [data-act="undo"]')).toBe(null);
       expect(q(app, '[data-ref="meta"]').textContent).toMatch(/Round 1/);
       cleanup();

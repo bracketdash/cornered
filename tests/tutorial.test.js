@@ -335,7 +335,7 @@
     });
   });
 
-  describe('Tutorial: saves and records', function () {
+  describe('Tutorial: saves', function () {
     it('the tutorial never replaces a saved battle', function () {
       var storage = UI.memoryStorage(), app = mount(storage);
       newGame(app, 'local');
@@ -349,16 +349,6 @@
       expect(storage.getItem(UI.KEYS.save)).toBe(saved);
       app.quitToTitle();
       expect(app.$.continueBtn.hidden).toBe(false);
-      cleanup();
-    });
-
-    it('finishing a tutorial battle does not count toward your record', function () {
-      var storage = UI.memoryStorage(), app = mount(storage);
-      begin(app);
-      app.tut.active = false;
-      E.resign(app.state, 1);
-      app.onGameOver();
-      expect(storage.getItem(UI.KEYS.records)).toBe(null);
       cleanup();
     });
   });

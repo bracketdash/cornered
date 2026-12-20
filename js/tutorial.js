@@ -356,7 +356,7 @@
   // ------------------------------------------------------------------ App: hooks into the game
   var orig = {};
   ['tileClick', 'autoPlace', 'doneMuster', 'fortifySelected', 'undo', 'endTurn', 'save', 'startGame',
-    'quitToTitle', 'onTurnStart', 'recordResult', 'renderBoard', 'renderControls', 'scriptedPlan'].forEach(function (k) { orig[k] = P[k]; });
+    'quitToTitle', 'onTurnStart', 'renderBoard', 'renderControls', 'scriptedPlan'].forEach(function (k) { orig[k] = P[k]; });
   P.tutOrig = orig;
 
   P.startGame = function (cfg, existing) {
@@ -377,14 +377,10 @@
     this.renderCoach();
   };
 
-  // The tutorial is practice: it never replaces the player's saved battle or touches their record.
+  // The tutorial is practice: it never replaces the player's saved battle.
   P.save = function () {
     if (this.config && this.config.tutorial) return;
     orig.save.call(this);
-  };
-  P.recordResult = function () {
-    if (this.config && this.config.tutorial) return;
-    orig.recordResult.call(this);
   };
 
   P.onTurnStart = function (preText, resumed) {

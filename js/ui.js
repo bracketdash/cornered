@@ -10,9 +10,13 @@
   var R = E.RULES, TER = E.TERRAIN;
   var doc = root.document;
 
-  var KEYS = { settings: 'cornered.settings.v1', save: 'cornered.save.v1', records: 'cornered.records.v1', setup: 'cornered.setup.v1' };
-  var DEFAULT_SETTINGS = { sound: true, volume: 0.6, anim: 'normal', forecast: true, confirmEnd: true, patterns: false, coords: false };
-  var ANIM_MS = { off: 0, fast: 170, normal: 330, slow: 560 };
+  var KEYS = { settings: 'cornered.settings.v1', save: 'cornered.save.v1', setup: 'cornered.setup.v1' };
+  var DEFAULT_SETTINGS = { sound: true, volume: 0.6, speed: 0, forecast: true, confirmEnd: true, patterns: false, coords: false };
+  // The one Speed setting (the top bar's Speed button), in the shared steps HG.speeds:
+  // Normal, Fast, Instant. Each step sets how long troops take to march (anim) and how
+  // long the computer thinks before it starts its turn (think). Instant turns animations off.
+  var SPEEDS = [{ anim: 330, think: 700 }, { anim: 170, think: 350 }, { anim: 0, think: 250 }];
+  var OLD_ANIM_SPEED = { slow: 0, normal: 0, fast: 1, off: 2 }; // from the old 'Animation speed' setting
   var ARMY = ['Azure', 'Ember'];
   var LENGTHS = {
     quick: { glory: 15, rounds: 20, name: 'Quick' },
@@ -170,7 +174,6 @@
             '<button class="hg-btn hg-btn--ghost" data-act="rules">' + HG.icon('book') + 'How to play</button>' +
             '<button class="hg-btn hg-btn--ghost" data-act="settings">' + HG.icon('settings') + 'Settings</button>' +
           '</nav>' +
-          '<div class="hg-records" data-ref="records"></div>' +
         '</div>' +
         '<div class="title-board-wrap hg-title-art"><div class="title-board">' + miniBoard(HERO) + '</div></div>' +
       '</section>' +
@@ -185,8 +188,8 @@
       // game
       '<section class="screen screen-game" data-screen="game">' +
         // The top bar every Hatch game uses: Menu and the name at left, status in the middle,
-        // then the game's own group (Cornered has Undo), a thin line, and Sound, Log,
-        // How to play and Settings at right.
+        // then the game's own group (Cornered has Undo), a thin line, and Speed, Sound,
+        // Log, How to play and Settings at right.
         '<header class="hg-topbar">' +
           '<div class="hg-topbar-start">' +
             '<button class="hg-icon-btn" data-act="menu" title="Menu (Esc)" aria-label="Menu">' + HG.icon('menu') + '</button>' +
@@ -196,6 +199,7 @@
           '<div class="hg-topbar-end">' +
             '<button class="hg-icon-btn" data-act="undo" data-ref="undoBtn" title="Undo (Z or Ctrl+Z)" aria-label="Undo">' + HG.icon('undo') + '</button>' +
             '<span class="hg-topbar-sep" aria-hidden="true"></span>' +
+            '<button class="hg-icon-btn" data-act="speed" data-ref="speedBtn"></button>' +
             '<button class="hg-icon-btn hg-phone-hide" data-act="toggle-sound" data-ref="soundBtn" title="Sound on or off (M)" aria-label="Sound" aria-pressed="true"></button>' +
             '<button class="hg-icon-btn hg-phone-hide cn-log-btn" data-act="log" data-ref="logBtn" title="Battle log (L)" aria-label="Battle log">' + HG.icon('log') + '</button>' +
             '<button class="hg-icon-btn hg-phone-hide" data-act="rules" title="How to play (?)" aria-label="How to play">' + HG.icon('help') + '</button>' +
@@ -245,7 +249,11 @@
     this.opts = opts;
     this.storage = opts.storage || defaultStorage();
     this.instant = !!opts.instant;
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, this.load(KEYS.settings) || {});
+    var saved = this.load(KEYS.settings) || {};
+    if (saved.speed == null && saved.anim) saved.speed = OLD_ANIM_SPEED[saved.anim] || 0;
+    delete saved.anim;
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, saved);
+    if (!SPEEDS[this.settings.speed]) this.settings.speed = 0;
     if (opts.sound === false) this.settings.sound = false;
     this.setup = Object.assign({}, DEFAULT_SETUP, this.load(KEYS.setup) || {});
     this.setup.names = (this.setup.names || ['', '']).slice(0, 2);
@@ -338,7 +346,9 @@
     this.timers.forEach(function (t) { clearTimeout(t); });
     this.timers = [];
   };
-  App.prototype.animMs = function () { return this.instant ? 0 : ANIM_MS[this.settings.anim] || 0; };
+  App.prototype.speed = function () { return SPEEDS[this.settings.speed] || SPEEDS[0]; };
+  App.prototype.animMs = function () { return this.instant ? 0 : this.speed().anim; };
+  App.prototype.noAnim = function () { return this.instant || !this.speed().anim; };
 
   // ------------------------------------------------------------------ screens
   App.prototype.showScreen = function (name) {
@@ -361,13 +371,6 @@
     if (saved) this.$.continueSub.textContent = 'Round ' + saved.state.round + ' · ' + saved.config.names.join(' vs ');
     // Only one gold button: Continue when there's a battle to go back to, else New game.
     this.$.newBtn.classList.toggle('hg-btn--primary', !saved);
-    var rec = this.load(KEYS.records) || {}, parts = [];
-    ['easy', 'normal', 'hard'].forEach(function (l) {
-      var r = rec[l];
-      if (r && (r.w || r.l || r.d)) parts.push('<span class="hg-record">' + AI.LEVELS[l].name + ' <b>' + r.w + '–' + r.l + '</b>' + (r.d ? ' (' + r.d + ' drawn)' : '') + '</span>');
-    });
-    if (rec.local) parts.push('<span class="hg-record">Local battles <b>' + rec.local + '</b></span>');
-    this.$.records.innerHTML = parts.length ? parts.join('') : '<span class="hg-record">No battles fought yet. Your record will appear here.</span>';
   };
 
   // ------------------------------------------------------------------ setup screen
@@ -538,7 +541,7 @@
   };
 
   App.prototype.banner = function (p, pre) {
-    if (this.instant || !this.settings.anim || this.settings.anim === 'off') return;
+    if (this.noAnim()) return;
     var b = this.$.banner, s = this.state;
     var who = this.config.mode === 'ai' && p === this.config.humanSide ? 'Your turn' : this.name(p) + (/s$/i.test(this.name(p)) ? '’' : '’s') + ' turn';
     b.className = 'hg-turn-banner hg-p' + p;
@@ -553,7 +556,7 @@
     this.busy = true;
     this.selected = null;
     this.render();
-    var think = this.instant ? 0 : (this.settings.anim === 'off' ? 250 : 700);
+    var think = this.instant ? 0 : this.speed().think;
     this.later(function () {
       if (token !== self.session || !self.state) return;
       var plan;
@@ -769,28 +772,12 @@
     this.render();
     this.save();
     if (silent) { this.showGameOver(); return; }
-    this.recordResult();
     var humanWon = this.config.mode !== 'ai' ? s.winner >= 0 : s.winner === this.config.humanSide;
     this.later(function () {
       Sound.play(humanWon ? 'victory' : (s.winner === -1 ? 'turn' : 'defeat'));
       if (humanWon) self.confetti(s.winner);
       self.showGameOver();
     }, this.instant ? 0 : 900);
-  };
-
-  App.prototype.recordResult = function () {
-    var rec = this.load(KEYS.records) || {}, s = this.state;
-    if (this.config.mode === 'cpu') return;
-    if (this.config.mode === 'ai') {
-      var r = rec[this.config.level] || { w: 0, l: 0, d: 0 };
-      if (s.winner === -1) r.d++;
-      else if (s.winner === this.config.humanSide) r.w++;
-      else r.l++;
-      rec[this.config.level] = r;
-    } else {
-      rec.local = (rec.local || 0) + 1;
-    }
-    this.store(KEYS.records, rec);
   };
 
   App.prototype.reasonText = function () {
@@ -1323,7 +1310,7 @@
     c.width = r.width; c.height = r.height;
   };
   App.prototype.confetti = function (p) {
-    if (this.instant || this.settings.anim === 'off') return;
+    if (this.noAnim()) return;
     var c = this.$.confetti, ctx = c.getContext && c.getContext('2d');
     if (!ctx) return;
     c.hidden = false;
@@ -1422,17 +1409,14 @@
     function sw(name, on, title, desc) {
       return '<div class="hg-set-row"><div class="hg-set-text"><b>' + title + '</b><span>' + desc + '</span></div><label class="hg-switch"><input type="checkbox" name="' + name + '"' + (on ? ' checked' : '') + ' aria-label="' + title + '"><span></span></label></div>';
     }
-    // The shared settings first (sound, volume, speed), then Cornered's own, then the record.
+    // The shared settings first (sound, volume), then Cornered's own. Speed is on the top bar.
     var html = '<div class="hg-modal-head"><h2>Settings</h2><button class="hg-icon-btn" data-act="close-modal" aria-label="Close">' + HG.icon('close') + '</button></div><div class="hg-modal-body">' +
       sw('sound', st.sound, 'Sound', 'Synthesized battle sounds. Key: M.') +
       '<div class="hg-set-row"><div class="hg-set-text"><b>Volume</b><span>How loud the effects are.</span></div><input class="hg-range" type="range" name="volume" min="0" max="1" step="0.05" value="' + st.volume + '" aria-label="Volume"></div>' +
-      '<div class="hg-set-row"><div class="hg-set-text"><b>Animation speed</b><span>How fast troops march and the computer plays.</span></div><div class="hg-seg" role="radiogroup" aria-label="Animation speed">' +
-        ['off', 'fast', 'normal', 'slow'].map(function (k) { return '<button type="button" role="radio" aria-checked="' + (st.anim === k) + '" data-act="set-anim" data-val="' + k + '" class="' + (st.anim === k ? 'on' : '') + '">' + k.charAt(0).toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div></div>' +
       sw('forecast', st.forecast, 'Battle forecasts on tiles', 'Show "attack vs defense" badges on attack targets.') +
       sw('confirmEnd', st.confirmEnd, 'Confirm ending turn early', 'Ask before ending a turn with unused orders.') +
       sw('patterns', st.patterns, 'Color-blind patterns', 'Add dots to Azure tiles and stripes to Ember tiles.') +
       sw('coords', st.coords, 'Show coordinates', 'Label empty tiles with their grid reference.') +
-      '<div class="hg-set-row"><div class="hg-set-text"><b>Battle record</b><span>Clear your wins and losses against the computer.</span></div><button class="hg-btn hg-btn--ghost" data-act="reset-records">Reset</button></div>' +
       '</div><div class="hg-modal-foot"><button class="hg-btn hg-btn--primary" data-act="' + (back ? 'menu' : 'close-modal') + '">Done</button></div>';
     this.openModal('settings', html);
   };
@@ -1451,12 +1435,13 @@
     var st = this.settings;
     Sound.enabled = !!st.sound && this.opts.sound !== false;
     Sound.setVolume(st.volume);
-    this.root.classList.toggle('no-anim', st.anim === 'off' || this.instant);
+    this.root.classList.toggle('no-anim', this.noAnim());
     this.root.classList.toggle('no-forecast', !st.forecast);
     this.root.classList.toggle('patterns', !!st.patterns);
     this.root.classList.toggle('show-coords', !!st.coords);
     this.$.soundBtn.innerHTML = HG.icon(st.sound ? 'sound-on' : 'sound-off');
     this.$.soundBtn.setAttribute('aria-pressed', String(!!st.sound));
+    HG.setSpeed(this.$.speedBtn, st.speed);
     if (this.state && this.tileEls && this.screen === 'game') this.render();
   };
 
@@ -1489,6 +1474,14 @@
     this.applySettings();
     if (this.settings.sound) Sound.play('select');
     this.toast(this.settings.sound ? 'Sound on' : 'Sound off');
+  };
+
+  /** The top bar's Speed button: Normal, Fast, Instant, then Normal again. */
+  App.prototype.cycleSpeed = function () {
+    this.settings.speed = HG.nextSpeed(this.settings.speed);
+    this.store(KEYS.settings, this.settings);
+    this.applySettings();
+    this.toast('Speed: ' + HG.speeds[this.settings.speed]);
   };
 
   // ------------------------------------------------------------------ rules
@@ -1608,8 +1601,7 @@
       case 'rules': this.openRules(); break;
       case 'rules-page': Sound.play('click'); this.openRules(+val); break;
       case 'settings': this.openSettings(); break;
-      case 'set-anim': this.settings.anim = val; this.store(KEYS.settings, this.settings); this.applySettings(); this.openSettings(); break;
-      case 'reset-records': this.storage.removeItem(KEYS.records); this.toast('Battle record cleared.'); this.renderTitle(); break;
+      case 'speed': this.cycleSpeed(); break;
       case 'menu': this.openMenu(); break;
       case 'close-modal': this.closeModal(); break;
       case 'confirm-ok': var cb = this.pendingConfirm; this.pendingConfirm = null; this.closeModal(true); if (cb) cb(); break;
