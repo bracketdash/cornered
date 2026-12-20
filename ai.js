@@ -1,5 +1,5 @@
 /*
- * Cornered! — computer opponent
+ * Cornered: the computer opponent
  * Plans a full turn on a copy of the game state using a heuristic evaluation
  * and (on Hard) a small beam search over order sequences.
  */
@@ -9,9 +9,9 @@
   var R = E.RULES, T = E.TERRAIN;
 
   var LEVELS = {
-    easy:   { name: 'Recruit',   noise: 4.0, threat: 0.35, beam: 1, keepCare: 0.5 },
-    normal: { name: 'Captain',   noise: 0.6, threat: 0.75, beam: 1, keepCare: 1 },
-    hard:   { name: 'Warlord',   noise: 0,   threat: 0.85, beam: 4, keepCare: 1 }
+    easy:   { name: 'Low',       noise: 4.0, threat: 0.35, beam: 1, keepCare: 0.5 },
+    normal: { name: 'Mid',       noise: 0.6, threat: 0.75, beam: 1, keepCare: 1 },
+    hard:   { name: 'High',      noise: 0,   threat: 0.85, beam: 4, keepCare: 1 }
   };
 
   var W = {
@@ -298,7 +298,7 @@
    */
   function planTurn(state, level, seed) {
     var cfg = LEVELS[level] || LEVELS.normal;
-    var rand = E.rng(seed != null ? seed : (Math.random() * 1e9) | 0);
+    var rand = E.rng(seed != null ? seed : (Math.random() * 1e9) | 0); // shared-ok: a fresh seed when none is given
     var s = E.cloneLite(state), actions = [];
     if (s.phase === 'over') return [];
     if (s.phase === 'muster') {

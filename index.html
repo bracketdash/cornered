@@ -1,26 +1,104 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Cornered! A two-player strategy game of supply lines, sieges and glory.">
-  <meta name="theme-color" content="#0b0f1d">
-  <title>Cornered!</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0e18'/%3E%3Crect x='4' y='4' width='11' height='11' rx='3' fill='%233d8bff'/%3E%3Crect x='17' y='17' width='11' height='11' rx='3' fill='%23ff7a2f'/%3E%3Crect x='17' y='4' width='11' height='11' rx='3' fill='%23f6c544' opacity='.85'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="hg/hatch-games.css">
-  <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-  <div id="app"></div>
-  <noscript><p style="padding:2em;color:#fff">Cornered! needs JavaScript to run.</p></noscript>
-  <script src="hg/hatch-games.js"></script>
-  <script src="js/engine.js"></script>
-  <script src="js/ai.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/tutorial.js"></script>
-  <script>
-    window.cornered = Cornered.App.mount(document.getElementById('app'));
-  </script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cornered</title>
+    <meta name="description" content="A strategy game for two armies on a 9 by 9 battlefield, with no dice: muster troops, give orders, cut supply lines and take the enemy Keep, against a friend or the AI." />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <h1>Cornered</h1>
+        <div class="ps-header__tools">
+          <ps-help>
+            <h2>How to play Cornered</h2>
+            <p>Two armies, P1 (blue) and P2 (orange), start in their Keeps near opposite corners of a 9 by 9 battlefield. There are no dice: every battle is simple arithmetic, so you always know the outcome before you commit.</p>
+            <h3>The goal</h3>
+            <p>Capture the enemy <b>Keep</b> and you win at once. Or be first to the <b>Glory</b> target (20 in a standard game). If the rounds run out, the side with more Glory wins.</p>
+            <h3>How a turn works</h3>
+            <ul>
+              <li><b>Upkeep.</b> Last turn's forts fade, cut-off tiles lose a troop, and you score Glory: 1 for each Village and 2 for the Crown you hold.</li>
+              <li><b>Muster.</b> Place your reinforcements on your tiles, at most 5 troops to a tile. You get 2, plus 1 for every 3 tiles, plus 1 for each Village and the Crown.</li>
+              <li><b>Orders.</b> Give up to 3 orders. Move troops into a tile next to one of yours (not diagonally) to claim it, join up, or attack. Or <b>fortify</b> a tile for 1 more defense until your next turn. One troop always stays behind.</li>
+            </ul>
+            <p>P1 always goes first, so P1 gets only 2 orders on the first turn, and P2 gets 1 extra reinforcement.</p>
+            <h3>Battles</h3>
+            <p><b>Attack</b> is the troops you send, plus half the troops (rounded down) on each of your other tiles touching the target. <b>Defense</b> is the troops there, plus 1 on a Hill, 2 on a Keep and 1 if fortified. Attack must be higher to win. The loser's troops are wiped out; the winner loses half as many as the loser had. Capturing a tile is worth 1 Glory, and your first capture each turn gives the order back.</p>
+            <h3>Supply</h3>
+            <p>Your tiles must link back to your Keep through your own tiles. A tile cut off scores nothing, takes no reinforcements and loses a troop each turn.</p>
+            <h3>Tips</h3>
+            <ul>
+              <li>Surround a strong tile before you strike it.</li>
+              <li>Cutting a supply line can be worth more than taking a tile.</li>
+            </ul>
+          </ps-help>
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+      <div class="ps-container ps-panes">
+        <div class="ps-pane ps-pane--sticky">
+          <p class="ps-turn" id="status" aria-live="polite"></p>
+          <dl class="ps-facts" id="facts"></dl>
+          <div class="tray" id="tray">
+            <div class="board" id="board" role="grid" aria-label="Battlefield"></div>
+          </div>
+          <p class="ps-hint" id="hint" aria-live="polite"></p>
+          <div class="ps-row actions">
+            <div class="ps-stepper" id="send" role="group" aria-label="Troops to send" hidden>
+              <button type="button" id="send-less" aria-label="Send one fewer"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
+              <output id="send-n">1</output>
+              <button type="button" id="send-more" aria-label="Send one more"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
+            </div>
+            <button type="button" id="auto">Auto-place</button>
+            <button type="button" id="fortify">Fortify</button>
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="done" class="ps-btn--primary">Done placing</button>
+            <button type="button" id="end" class="ps-btn--primary">End turn</button>
+            <button type="button" id="again" class="ps-btn--primary">Play again</button>
+          </div>
+        </div>
+        <div class="ps-pane">
+          <div id="seats"></div>
+          <div class="ps-scores" id="scores"></div>
+          <table class="ps-table results" id="results" hidden></table>
+          <details class="ps-details" id="setup">
+            <summary>New game</summary>
+            <label class="ps-field ps-field--inline">
+              <span class="ps-field__label">Battlefield</span>
+              <select id="map"></select>
+            </label>
+            <div class="ps-field">
+              <span class="ps-field__label" id="length-label">Length</span>
+              <div id="length" class="ps-segmented--block"></div>
+              <p class="ps-hint" id="length-hint"></p>
+            </div>
+            <div><button type="button" id="new" class="ps-btn--block">Start a new game</button></div>
+          </details>
+          <details class="ps-details" id="options">
+            <summary>Options</summary>
+            <div class="ps-field">
+              <span class="ps-field__label">Speed</span>
+              <div id="speed" class="ps-segmented--block"></div>
+            </div>
+            <div class="ps-options">
+              <label>Battle odds on the board <span class="ps-switch"><input type="checkbox" id="opt-odds" /></span></label>
+              <label>Ask before ending a turn early <span class="ps-switch"><input type="checkbox" id="opt-ask" /></span></label>
+              <label>Patterns for each army <span class="ps-switch"><input type="checkbox" id="opt-patterns" /></span></label>
+              <label>Tile names <span class="ps-switch"><input type="checkbox" id="opt-names" /></span></label>
+            </div>
+          </details>
+        </div>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/plugins/utils/playset-utils.js"></script>
+    <script src="engine.js"></script>
+    <script src="ai.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>

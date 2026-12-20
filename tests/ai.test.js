@@ -1,9 +1,9 @@
-(function (root) {
+// Cornered: tests for the computer opponent. Run with: npm test, or node tests/ai.test.js (or npm test).
+(function () {
   'use strict';
-  var isNode = typeof module !== 'undefined' && module.exports;
-  var T = isNode ? require('./harness.js') : root.TestHarness;
-  var E = isNode ? require('../js/engine.js') : root.Cornered.Engine;
-  var AI = isNode ? require('../js/ai.js') : root.Cornered.AI;
+  var T = require('./expect.js');
+  var E = require('../engine.js');
+  var AI = require('../ai.js');
   var describe = T.describe, it = T.it, expect = T.expect;
 
   var OPEN = [
@@ -139,7 +139,7 @@
       });
     });
 
-    it('Warlord beats Recruit most of the time', function () {
+    it('High beats Low most of the time', function () {
       var wins = 0;
       for (var g = 0; g < 6; g++) {
         var s = playOut('hard', 'easy', 'classic', 100 + g);
@@ -148,4 +148,5 @@
       expect(wins).toBeGreaterThanOrEqual(5);
     });
   });
-})(typeof window !== 'undefined' ? window : globalThis);
+  T.done();
+})();

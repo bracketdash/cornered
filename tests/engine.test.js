@@ -1,8 +1,8 @@
-(function (root) {
+// Cornered: tests for the rules. Run with: npm test, or node tests/engine.test.js (or npm test).
+(function () {
   'use strict';
-  var isNode = typeof module !== 'undefined' && module.exports;
-  var T = isNode ? require('./harness.js') : root.TestHarness;
-  var E = isNode ? require('../js/engine.js') : root.Cornered.Engine;
+  var T = require('./expect.js');
+  var E = require('../engine.js');
   var describe = T.describe, it = T.it, expect = T.expect;
   var R = E.RULES;
 
@@ -777,4 +777,5 @@
       }
     });
   });
-})(typeof window !== 'undefined' ? window : globalThis);
+  T.done();
+})();

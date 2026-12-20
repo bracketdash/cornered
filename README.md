@@ -1,74 +1,23 @@
-# Cornered!
+# Cornered
 
-A two-player strategy game of supply lines, sieges and glory on a 9×9 grid. Play against the computer (three difficulty levels), against a friend on the same screen, or sit back and watch two computer players battle it out.
+1. Go here: https://bracketdash.github.io/cornered/
+2. A game starts at once: you play P1 (blue), who always goes first, against the AI as P2 (orange). Pick who plays each side in the rows beside the board: Manual (a person), or the AI at Low, Mid or High. You can change them at any time, even mid-turn, so two people can share a screen, or you can watch the AI play itself.
+3. **Muster:** tap your ringed tiles to place this turn's troops, one per tap (Shift-click fills a tile), or tap Auto-place to let the AI place them as it would at Mid. Done placing moves on to Orders with any left over unused.
+4. **Orders:** tap one of your tiles, then a ringed tile next to it: an empty one to claim, one of yours to join up, or a red one to attack. The red badge shows attack against defense, green when you'd win; point at it for the sums, and the tiles that would lend support light up. − and + choose how many troops march. Fortify gives the picked tile 1 more defense.
+5. Undo takes back anything this turn. End turn asks for a second tap while you still have orders or troops to place (turn that off in Options).
+6. **New game** picks the battlefield (the four maps, or a random one) and the length. **Options** has the speed (Normal, Fast or Instant: how long the AI takes and how fast troops march), the battle odds on the board, a second tap before ending a turn with orders left, patterns for anyone who finds the two colors hard to tell apart, and tile names.
+7. Keys: E ends the turn, F fortifies, A auto-places, D is done placing, Z or Ctrl+Z undoes, [ and ] change how many troops march, Esc lets a tile go, and the arrow keys move around the board.
 
-**To play, open `index.html` in any modern browser.** You don't need a server, an install or an internet connection. Everything is plain HTML, CSS and JavaScript with no dependencies.
+The game is saved as you go, with who plays each side and the options, so a reload carries on where you were.
 
-## The rules in one minute
+## How it works
 
-Two armies, **Azure** and **Ember**, start in their **Keeps** near opposite corners.
+Cornered is one of my own games. This version keeps the rules and computer opponent of the first one and draws them with [Playset](https://bracketdash.github.io/playset/). The title screen, tutorial, sound, battle log, turn banners, toasts, confetti and results charts of the first version are left out (they're still in this repo's history); the results are a table under the scores.
 
-**Win** by capturing the enemy Keep, or by being first to **20 Glory** (15 in Quick games, 30 in Epic games). If the round limit is reached, the side with the most Glory wins.
+`engine.js` holds the rules, with no page: the maps, Muster, the four orders, battles, supply lines, Glory and the ways to win. `ai.js` is the AI: it plans a whole turn on a copy of the game, scoring each position by Glory, income, supply, threats to its Keep and to yours, and the Crown. At Low it adds a lot of noise to its choices, at Mid a little, and at High none, looking at several orders together.
 
-**Each turn:**
+## Built with
 
-1. **Upkeep (automatic).** Your fortifications expire. Tiles *cut off* from your Keep lose a troop. You score Glory: **+1 per supplied Village** and **+2 for the supplied Crown**.
-2. **Muster.** Place your reinforcements on supplied tiles (max **5** troops per tile). You get
-   `2 + 1 per 3 supplied tiles + 1 per Village + 1 for the Crown` reinforcements.
-3. **Orders.** Up to **3** orders, each one of:
-   - **Move / Claim:** send troops from a tile to an adjacent tile, leaving at least 1 behind.
-   - **Attack:** move into an enemy tile.
-   - **Fortify:** +1 defense on one of your tiles until your next turn.
+[Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the help window and the light / dark / system switch, and its games parts give the player rows (worded and drawn like [MinnieMax](https://bracketdash.github.io/minnie-max/)'s control bar), the Glory meters, the facts line, the speed choice, the two-tap buttons and the marching troops. Its utils plugin saves the game, gives the board's neighbors and distances and moves around the board with the arrow keys, and its seeded random numbers make random battlefields, so a seed always makes the same map. All of it loads from jsDelivr, so the folder is just the page, `app.js` (the page's code), `engine.js` (the rules), `ai.js` (the computer) and `styles.css`. Open `index.html` straight from disk, or see it live.
 
-**Combat has no dice:**
-
-```
-Attack  = troops sent + support (half the troops of each OTHER friendly tile touching the target)
-Defense = troops + terrain (Hill +1, Keep +2) + fortified (+1)
-```
-
-If Attack is greater than Defense, the attacker wins; ties go to the defender. The loser is wiped out. The winner loses half as many troops as the loser had (rounded down) and always keeps at least 1. Each capture of an enemy tile earns **+1 Glory**. **Momentum:** your first capture each turn refunds the order.
-
-**Supply:** a tile is supplied if a chain of your tiles connects it to your Keep. Only supplied tiles get reinforcements and earn income or Glory. Cut-off tiles lose 1 troop per turn, and a cut-off tile with 1 troop is abandoned.
-
-To balance the opening, the first player has only 2 orders on turn 1, and the second player gets +1 reinforcement on their first turn.
-
-The in-game **How to play** window covers all of this with examples. New players can start with the **Tutorial**: a short guided battle where a coach explains each idea and walks you through your first turns. You can skip any step, restart, or return to the main menu at any time.
-
-## Features
-
-- Guided Tutorial battle against the computer
-- Vs Computer (Recruit, Captain and Warlord difficulty), local two-player hot-seat, or AI vs AI to spectate (opening the menu pauses play)
-- Four hand-made maps plus seeded, symmetric random maps
-- Exact battle forecasts on hover, with support highlighting
-- Undo within a turn, and auto-save with Continue on the title screen
-- Animated battles, synthesized sound effects (Web Audio), confetti
-- End-of-game statistics with territory, troop and Glory charts
-- Keyboard controls, screen-reader labels, color-blind patterns, reduced-motion support
-- Built on the shared [Hatch Games design system](https://github.com/bracketdash/hatch-games-design): the same title screen, setup, top bar, menu, settings and windows as Michael's other games
-- Desktop first, and works on a phone
-
-## Project layout
-
-```
-index.html          the game (open this)
-hg/                 the Hatch Games design system (copied in; don't edit here)
-css/style.css       the battlefield's own styling, on top of hg/hatch-games.css
-js/engine.js        rules engine: pure logic, no DOM
-js/ai.js            computer opponent (heuristic evaluation + beam search)
-js/audio.js         synthesized sound effects
-js/ui.js            the interface
-js/tutorial.js      the guided tutorial (coach panel, scripted battle)
-tests/index.html    full test suite in the browser (engine, AI and interface)
-tests/run-node.js   optional: engine + AI tests from the command line
-```
-
-## Tests
-
-Open `tests/index.html` in a browser to run all **189** tests: the rules engine, the AI, the interface and the tutorial. The interface tests mount the real app and drive it with clicks and key presses.
-
-If you have Node installed, you can also run the engine and AI tests from a terminal:
-
-```
-node tests/run-node.js
-```
+Tests: `npm install`, then `npm test`. `tests/engine.test.js` checks the rules (maps and random maps, Muster, moves and claims, battles and support, Momentum and Glory, taking a Keep, fortifying, supply, upkeep and attrition, and random games played to the end), and `tests/ai.test.js` checks the AI (legal plans that leave the game alone, spending its troops, taking a Keep it can capture, guarding its own, finishing a game on every map, and High beating Low). Both are written with `describe` and `expect` in `tests/expect.js`, on top of the check kit in `tests/check.js`.
