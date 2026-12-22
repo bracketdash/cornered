@@ -19,7 +19,7 @@
             <h2>How to play Cornered</h2>
             <p>Two armies, P1 (blue) and P2 (orange), start in their Keeps near opposite corners of a 9 by 9 battlefield. There are no dice: every battle is simple arithmetic, so you always know the outcome before you commit.</p>
             <h3>The goal</h3>
-            <p>Capture the enemy <b>Keep</b> and you win at once. Or be first to the <b>Glory</b> target (20 in a standard game). If the rounds run out, the side with more Glory wins.</p>
+            <p>Capture the enemy <b>Keep</b> and you win at once. Or be first to the <b>Glory</b> target (20 in a standard game). If the rounds run out, the side with more Glory wins (then more tiles, then more troops).</p>
             <h3>How a turn works</h3>
             <ul>
               <li><b>Upkeep.</b> Last turn's forts fade, cut-off tiles lose a troop, and you score Glory: 1 for each Village and 2 for the Crown you hold.</li>
@@ -45,7 +45,7 @@
           <p class="ps-turn" id="status" aria-live="polite"></p>
           <dl class="ps-facts" id="facts"></dl>
           <div class="tray" id="tray">
-            <div class="board" id="board" role="grid" aria-label="Battlefield"></div>
+            <div class="board" id="board" role="group" aria-label="Battlefield"></div>
           </div>
           <p class="ps-hint" id="hint" aria-live="polite"></p>
           <div class="ps-row actions">

@@ -115,7 +115,7 @@
   function buildBoard() {
     const s = game.state;
     els.board.style.setProperty("--cols", s.size);
-    els.board.innerHTML = s.tiles.map((t, i) => `<button type="button" class="ps-plain tile" role="gridcell" data-i="${i}" tabindex="${i === s.keeps[0] ? 0 : -1}">`
+    els.board.innerHTML = s.tiles.map((t, i) => `<button type="button" class="ps-plain tile" data-i="${i}" tabindex="${i === s.keeps[0] ? 0 : -1}">`
       + `<span class="ter">${ICONS[t.terrain] ? SVG(ICONS[t.terrain]) : ""}</span><span class="num"></span>`
       + `<span class="fort">${SVG(ICONS.shield)}</span><span class="cut">${SVG(ICONS.cut)}</span><span class="odds"></span><span class="name">${E.tileName(s, i)}</span></button>`).join("");
     tiles = [...els.board.children].map((el) => ({ el, num: el.querySelector(".num"), odds: el.querySelector(".odds") }));
@@ -224,7 +224,12 @@
     switch (s.winReason) {
       case "keep": return `${w} stormed the enemy Keep in round ${s.round}.`;
       case "glory": return `${w} reached ${s.gloryTarget} Glory in round ${s.round}.`;
-      case "score": return `The rounds ran out with ${w === "You" ? "you" : w} ahead on Glory.`;
+      case "score": {
+        // Level on Glory, the most tiles wins, then the most troops.
+        const [a, b] = [E.score(s, 0), E.score(s, 1)];
+        const by = a.glory !== b.glory ? "ahead on Glory" : "level on Glory but holding more " + (a.tiles !== b.tiles ? "tiles" : "troops");
+        return `The rounds ran out with ${w === "You" ? "you" : w} ${by}.`;
+      }
       default: return "";
     }
   }
@@ -306,7 +311,9 @@
       const sup = E.supplied(s, p);
       const cut = s.tiles.filter((t, i) => t.owner === p && !sup[i]).length;
       const bits = [plural(E.countTiles(s, p), "tile"), plural(E.countTroops(s, p), "troop")];
-      if (!over()) bits.push("+" + E.computeIncome(s, p).total + " troops" + (rate ? " and +" + rate + " Glory" : "") + " next turn");
+      // P2's first turn brings an extra troop.
+      const extra = s.turn === 1 && s.current !== p ? R.SECOND_PLAYER_BONUS : 0;
+      if (!over()) bits.push("+" + (E.computeIncome(s, p).total + extra) + " troops" + (rate ? " and +" + rate + " Glory" : "") + " next turn");
       if (cut) bits.push(`<span class="warn">${cut} cut off</span>`);
       const turn = !over() && s.current === p;
       const label = ARMY[p] + (isHuman(p) ? (humans() === 1 ? " · You" : "") : " · AI");
@@ -328,7 +335,7 @@
     };
     const a = E.score(s, 0);
     const b = E.score(s, 1);
-    els.results.innerHTML = `<thead><tr><th></th><th class="ps-num">${ARMY[0]}</th><th class="ps-num">${ARMY[1]}</th></tr></thead><tbody>`
+    els.results.innerHTML = `<thead><tr><td></td><th class="ps-num">${ARMY[0]}</th><th class="ps-num">${ARMY[1]}</th></tr></thead><tbody>`
       + row("Glory", a.glory, b.glory) + row("Tiles held", a.tiles, b.tiles) + row("Troops", a.troops, b.troops)
       + row("Tiles captured", st.captures[0], st.captures[1]) + row("Attacks won", st.attackWins[0], st.attackWins[1])
       + row("Enemy troops defeated", st.killed[0], st.killed[1]) + row("Troops lost", st.lost[0], st.lost[1], true) + "</tbody>";
@@ -368,12 +375,15 @@
    */
   async function play(action) {
     const s = game.state;
+    const token = game.token;
     const speed = SPEEDS[game.options.speed];
     if (action.type === "move" && speed.march && s.tiles[action.from]) {
       const n = action.n != null ? action.n : s.tiles[action.from].troops - 1;
       // the troops leave at once; the rest changes when they arrive
       tiles[action.from].num.textContent = s.tiles[action.from].troops - n;
       await Playset.fly(els.tray, tiles[action.from].el, tiles[action.to].el, { text: n, dot: `var(--ps-piece-${COLOR[s.current]})`, ms: speed.march });
+      // A new game, or a change of who plays, while they marched: the move is off.
+      if (token !== game.token) return { ok: false, stopped: true };
     }
     const r = E.apply(game.state, action);
     if (!r.ok) return r;
@@ -390,6 +400,7 @@
     game.note = null;
     render();
     const r = await play(action);
+    if (r.stopped) return;
     game.busy = false;
     if (!r.ok) {
       game.note = { text: r.error, error: true };
@@ -489,7 +500,7 @@
       if (E.placeableTiles(s).includes(i)) act({ type: "place", idx: i, count: fill ? R.CAP : 1 });
       else {
         game.note = { error: true, text: t.owner !== s.current ? "Place troops on your own ringed tiles." : t.troops >= R.CAP ? `That tile is full (${R.CAP} troops at most).` : "That tile is cut off from your Keep, so it can't take troops." };
-          render();
+        render();
       }
       return;
     }
@@ -556,7 +567,6 @@
   /** What would go to waste by ending the turn now, if anything. */
   function unused() {
     const s = game.state;
-    if (s.phase === "muster" && s.reinforcements > 0) return plural(s.reinforcements, "troop") + " unplaced";
     if (s.phase === "orders" && s.ordersLeft > 0) return plural(s.ordersLeft, "order") + " unused";
     return null;
   }

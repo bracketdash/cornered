@@ -4,7 +4,7 @@
 2. A game starts at once: you play P1 (blue), who always goes first, against the AI as P2 (orange). Pick who plays each side in the rows beside the board: Manual (a person), or the AI at Low, Mid or High. You can change them at any time, even mid-turn, so two people can share a screen, or you can watch the AI play itself.
 3. **Muster:** tap your ringed tiles to place this turn's troops, one per tap (Shift-click fills a tile), or tap Auto-place to let the AI place them as it would at Mid. Done placing moves on to Orders with any left over unused.
 4. **Orders:** tap one of your tiles, then a ringed tile next to it: an empty one to claim, one of yours to join up, or a red one to attack. The red badge shows attack against defense, green when you'd win; point at it for the sums, and the tiles that would lend support light up. − and + choose how many troops march. Fortify gives the picked tile 1 more defense.
-5. Undo takes back anything this turn. End turn asks for a second tap while you still have orders or troops to place (turn that off in Options).
+5. Undo takes back anything this turn. End turn asks for a second tap while you still have orders to give (turn that off in Options).
 6. **New game** picks the battlefield (the four maps, or a random one) and the length. **Options** has the speed (Normal, Fast or Instant: how long the AI takes and how fast troops march), the battle odds on the board, a second tap before ending a turn with orders left, patterns for anyone who finds the two colors hard to tell apart, and tile names.
 7. Keys: E ends the turn, F fortifies, A auto-places, D is done placing, Z or Ctrl+Z undoes, [ and ] change how many troops march, Esc lets a tile go, and the arrow keys move around the board.
 

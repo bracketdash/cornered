@@ -75,7 +75,7 @@
 
 .tile .name {
   bottom: 3%;
-  color: var(--ps-faint);
+  color: var(--ps-muted);
   display: none;
   font-size: 9px;
   left: 6%;
