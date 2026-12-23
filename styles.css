@@ -239,13 +239,7 @@
 
 /* ---------------------------------------------------------------- around the board */
 
-.ps-hint#hint {
-  margin: var(--ps-space-3) 0 0;
-  min-height: 38px; /* two lines, so the buttons under it don't jump */
-  text-align: center;
-}
-
-.ps-hint#hint.is-error { color: var(--ps-danger); }
+#hint.is-error { color: var(--ps-danger); }
 
 .actions { margin-top: var(--ps-space-2); }
 
