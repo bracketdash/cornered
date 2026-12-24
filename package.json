@@ -3,7 +3,8 @@
   "private": true,
   "description": "A strategy game for two armies on a 9 by 9 battlefield, with no dice: muster troops, give orders, cut supply lines and take the enemy Keep, against a friend or the AI.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "stamp": "node tools/stamp.js"
   },
   "devDependencies": {
     "playset": "^1.1.2"
