@@ -1,7 +1,7 @@
 /*
  * Cornered: the computer opponent
  * Plans a full turn on a copy of the game state using a heuristic evaluation
- * and (on Hard) a small beam search over order sequences.
+ * and (on High) a small beam search over order sequences.
  */
 (function (root) {
   'use strict';
